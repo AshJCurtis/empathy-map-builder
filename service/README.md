@@ -9,7 +9,7 @@ The page still works without it. Notes then stay in one browser and nobody can j
 1. In Cloudflare, open **Workers & Pages** and select **Create application**.
 2. Select **GitHub** and choose this repository.
 3. Set the project name to `empathy-map`.
-4. Set the root directory to `service`.
+4. Open **Advanced settings** and set the path (also called the root directory) to `service`. Leave the build command empty.
 5. Select **Save and Deploy**.
 
 Cloudflare updates the service each time this folder changes on GitHub.
