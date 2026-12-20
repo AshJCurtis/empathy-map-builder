@@ -2,9 +2,11 @@
 
 I don't have a Lucid or Miro account, so instead of signing up for one, I've built my own tool for creating an empathy map with a team. It's by me, [Ash Curtis](https://ashjcurtis.github.io/).
 
-[Try the empathy map builder](https://ashjcurtis.github.io/empathy-map-builder/)
+[Try the empathy map builder](https://ashjcurtis.github.io/empathy-map-builder./)
 
 ![The words "What's it like to be them?" next to a screen print of a high-top trainer](social-preview.png)
+
+Please note, this next section has been written by AI, not me. You might find it useful if you need a more in-depth explanation of the tool, but it's not my voice.
 
 ## How it works
 
