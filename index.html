@@ -168,10 +168,12 @@ html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
 
 .pl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}.pl p{font-size:1.2rem;font-weight:600}.sm{font-size:1.2rem;font-weight:600;margin-top:-12px}
 #gap{grid-column:1/-1;margin-top:-22px;font-weight:600}#gap[hidden]{display:none}
+
+#pw{position:absolute;right:var(--g);top:8px;z-index:3;pointer-events:auto;font-size:1.2rem;font-weight:600;text-decoration-thickness:2px;min-height:44px}#pw[hidden]{display:none}
 </style>
 </head>
 <body>
-<header id="hd"><span id="who"></span><button type="button" class="t" style="min-height:30px" id="leave" hidden></button></header>
+<header id="hd"><span id="who"></span><button type="button" class="t" style="min-height:30px" id="leave" hidden></button><button type="button" class="t" id="pw" hidden></button></header>
 <main><div class="stage"><div class="shoe" id="shoe" role="img" aria-label="A trainer, ready to print"></div></div><div id="main"><noscript><p class="col">This tool needs JavaScript to run.</p></noscript></div></main>
 <footer><div class="ft"><span id="priv"></span><span id="credit">Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></span></div>
 <details id="set"><summary>Settings</summary><div class="set"><div id="joinbox"></div><div id="mine"></div><button type="button" class="t" data-g="lead">How to lead a session</button><button type="button" class="t" id="mo">Motion on</button><p id="keep">Your notes stay in this browser unless you invite people to join.</p></div></details></footer>
@@ -423,13 +425,40 @@ function look(){const W=innerWidth,small=W<=860,asking=view==='step'&&meta(),H=c
  else if(view==='box'||view==='peek'){k=Math.min(.82*W/1080,.93*H/800);x=W*.02-118*k;y=H*.98-845*k}
  else{k=Math.min(.52*W/1080,.8*H/800);x=W*.98-1180*k;y=H*.9-845*k}
  return{k,x,y}}
-function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,innerWidth<=860?2:1.25,Math.sqrt(2600000/(w*h)));cv.width=Math.round(w*d);cv.height=Math.round(h*d);bg.width=innerWidth;bg.height=innerHeight;cancelAnimationFrame(raf);raf=0;frame(performance.now())}
+function fit(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(walk){walk=null;cv.style.opacity='';walkSoon(REST)}const d=Math.min(devicePixelRatio||1,innerWidth<=860?2:1.25,Math.sqrt(2600000/(w*h)));cv.width=Math.round(w*d);cv.height=Math.round(h*d);bg.width=innerWidth;bg.height=innerHeight;cancelAnimationFrame(raf);raf=0;frame(performance.now())}
 addEventListener('resize',fit);
 new ResizeObserver(fit).observe(cv);
 function go(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 function splat(x,y,n,way){if(!move)return;for(let i=0;i<n;i++){const g=way?(way>0?-.15-Math.random()*.9:-Math.PI+.15+Math.random()*.9):Math.random()*6.3,v=260+Math.random()*520;dots.push({x,y,vx:Math.cos(g)*v,vy:Math.sin(g)*v-120,r:7+Math.random()*17,c:TINT['ypb'[i%3]]})}}
 function splash(k){if(!move)return;reg.vx+=170;reg.vy-=110;splat(...SPOT[k],10)}
 function stamp(wait){if(move&&DRAW.some(printed)){hop=-wait;go()}else flood(640,845)}
+/* A walk around the start page. The second shoe is hidden behind the first until they set off.
+   They rest, then go again. Anyone can pause them, because movement that repeats needs an off switch. */
+let walk=null,walkT=0,walkOn=ls.get('emb-walk')!==false;const REST=5000;const STEP=.345,STEPS_ALL=14;
+function walkSoon(ms=5000){clearTimeout(walkT);walkT=setTimeout(()=>{
+ if(view!=='start'||!move||!walkOn||walk||document.body.classList.contains('form-on'))return;
+ const a=document.activeElement;if(a&&a.matches('input,textarea')||dlg.open||$('#set').open||$('#aud')?.value)return walkSoon(1500);
+ if(document.hidden||hop!=null||later.length||!DRAW.every(k=>wet[k]&&wet[k].t>=1.5&&wet[k].e>=1.5))return walkSoon(1500);setOff()},ms)}
+function setOff(){const W=cv.clientWidth,D=cv.width/W,k=cam.k,L=cam.x+118*k,w=1100*k,out=W-L+20,back=L+w+20,n=Math.max(4,Math.min(9,Math.round((STEPS_ALL-4)*out/(out+back))+2));
+ /* print both shoes once, then move the print: much lighter than drawing every ink each time */
+ const s=document.createElement('canvas');s.width=Math.ceil(1280*k*D);s.height=Math.ceil(900*k*D);const c=s.getContext('2d');c.scale(k*D,k*D);c.drawImage(pic.base,0,0,1280,900);
+ for(const p of DRAW)for(const q of INKS[p]){c.globalCompositeOperation=q==='l'?'source-over':'multiply';c.drawImage(pic[p+q],0,0,1280,900)}
+ aim={x:0,y:0};walk={t:0,s,out,back,n,m:STEPS_ALL-n,L,W,hit:0};go()}
+function stopWalk(){if(!walk)return;if(move&&cam&&walk.x>-walk.back*.5)cam.x+=walk.x;walk=null;cv.style.opacity='';go()}
+/* where a foot is. Feet land on evenly spaced prints, and take turns */
+function foot(f,t,n,S,from,home){const i=Math.min(n-1,Math.floor(t)),u=Math.min(1,t-i),at=j=>from+S*Math.max(home?-9:0,Math.min(n-2,j)),mine=i%2===f,j=mine?i:i-1;if(!mine)return{x:at(j),u:0};
+ const e=u*u*(3-2*u);return{x:at(j-2)+(at(j)-at(j-2))*e,u:u%1}}
+function drawWalk(dt,D){const k=cam.k,q=walk;q.t+=dt/STEP;const first=q.t<q.n,t=first?q.t:q.t-q.n,n=first?q.n:q.m,S=(first?q.out:q.back)/(n-2);
+ if(!first&&t>=n){walk=null;cv.style.opacity='';sq.v-=2;walkSoon(REST);return false}
+ const from=first?0:-q.back,F=[foot(0,t,n,S,from,!first),foot(1,t,n,S,from,!first)];q.x=Math.max(F[0].x,F[1].x);
+ /* it goes faint while it passes behind the words, so you can still read them */
+ const near=first||q.W<=860?1:Math.max(0,Math.min(1,1+(Math.min(F[0].x,F[1].x)+q.L*.12)/(q.L*.45)));cv.style.opacity=(.3+.7*near*near*(3-2*near)).toFixed(3);
+ const N=Math.floor(q.t);if(N!==q.hit){q.hit=N;if(N&&N!==q.n)splat(1000+q.x/k,845,3,1)}
+ const apart=Math.min(1,Math.abs(F[0].x-F[1].x)/(S*.6));
+ for(const f of[1,0]){const{x,u}=F[f],up=u?Math.sin(u*Math.PI)*64:0,rot=u?.17*Math.sin(u*Math.PI*2):0,px=u<.5?1080:250;cx.setTransform(D,0,0,D,0,0);cx.translate(cam.x+x,cam.y-(f?16*k*apart:0));cx.scale(k,k);cx.translate(px,845-up);cx.rotate(rot*(u<.5?1:1));cx.translate(-px,-845);cx.drawImage(q.s,0,0,1280,900)}
+ cx.setTransform(D,0,0,D,0,0);cx.translate(cam.x,cam.y);cx.scale(k,k);return true}
+const paintPause=()=>{const b=$('#pw');b.hidden=view!=='start'||!move;b.textContent=walkOn?'Pause the shoes':'Walk the shoes'};
+$('#pw').onclick=()=>{walkOn=!walkOn;ls.set('emb-walk',walkOn);paintPause();if(walkOn)walkSoon(300);else{clearTimeout(walkT);stopWalk()}};
 function pool(a,b,r,cx=cx0){cx.beginPath();for(let i=0;i<=72;i++){const g=i/72*Math.PI*2,q=r*(1+.1*Math.sin(3*g+clock*4)+.07*Math.sin(5*g-clock*5)+.04*Math.sin(9*g+clock*3));cx[i?'lineTo':'moveTo'](a+Math.cos(g)*q*1.15,b+Math.sin(g)*q)}cx.closePath()}
 function frame(now){const dt=Math.max(0,Math.min(.034,(now-last)/1000)),ok=i=>i.complete&&i.naturalWidth;last=now;clock+=dt;let busy=false;
  const w=look();if(!cam||!move)cam=w;else for(const k in w){const d=w[k]-cam[k];cam[k]+=d*(1-Math.exp(-dt*5));if(Math.abs(d)>(k==='k'?.0005:.2))busy=true}
@@ -440,6 +469,8 @@ function frame(now){const dt=Math.max(0,Math.min(.034,(now-last)/1000)),ok=i=>i.
  if(stride){busy=true;stride.t+=dt/.46;const t=stride.t;if(t<1){up+=4*t*(1-t)*62;rot+=-.075*Math.sin(t*Math.PI)*stride.d}else{const d=stride.d;stride=null;sq.v-=1.5;reg.vx+=150*d;reg.vy+=90;flood(d>0?900:300,845)}}
  if(wash(dt))busy=true;
  const D=cv.width/(cv.clientWidth||1);cx.setTransform(D,0,0,D,0,0);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.clearRect(0,0,cv.width,cv.height);
+ if(walk&&(view!=='start'||!move||document.body.classList.contains('form-on')))stopWalk();
+ const out=walk&&drawWalk(dt,D);if(out)busy=true;else{
  cx.translate(cam.x,cam.y);cx.scale(cam.k,cam.k);cx.translate(250,845-up);cx.rotate(rot);cx.scale(1-sq.a*.6,1+sq.a);cx.translate(-250,-845);
  if(ok(pic.base))cx.drawImage(pic.base,0,0,1280,900);
  const asked=view==='step'&&meta()?step().id:'';
@@ -447,6 +478,7 @@ function frame(now){const dt=Math.max(0,Math.min(.034,(now-last)/1000)),ok=i=>i.
  for(const k of DRAW){const s=wet[k];if(!s)continue;if(s.t<1.5){if(s.t>=0||DRAW.every(d=>[...INKS[d]].every(q=>pic[d+q].complete)))s.t+=dt*(move?1:9);busy=true;if(s.t>=0&&!s.hit){s.hit=true;splash(k)}}const[a,b]=SPOT[k];if(s.e!=null&&s.e<1.5){s.e+=dt*(move?1:9);busy=true}
   for(const q of INKS[k]){const first=q==='b'||q==='l',at=first?s.t:s.e;if(at==null)continue;const u=Math.max(0,Math.min(1,(at-(first&&s.e==null?0:LAG[q]))/1.05)),t=1-Math.pow(1-u,3),i=pic[k+q];if(!t||!ok(i))continue;cx.save();if(t<1){if(move){pool(a,b,t*(Math.max(a-100,1210-a)+90));cx.clip()}else cx.globalAlpha=t}
    if(q==='l'&&s.e==null)cx.globalAlpha*=.45;cx.globalCompositeOperation=q==='l'?'source-over':'multiply';cx.drawImage(i,DRIFT[q][0]*reg.x,DRIFT[q][1]*reg.y+DRIFT[q][0]*reg.x*.2,1280,900);cx.restore()}}
+ }
  cx.globalCompositeOperation='multiply';dots=dots.filter(d=>d.r>.5);for(const d of dots){busy=true;d.vy+=1500*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.r*=1-dt*2.1;cx.fillStyle=d.c;cx.beginPath();cx.arc(d.x,d.y,d.r,0,7);cx.fill()}
  raf=busy?requestAnimationFrame(frame):0}
 /* the note leaves the form and lands on the part it prints */
@@ -455,15 +487,15 @@ function fly(text,from,k){const d=document.createElement('div'),r=cv.getBounding
  d.animate([{transform:`translate(${X}px,${Y}px)`},{transform:`translate(${X+(x-X)*.45}px,${Math.min(Y,y)-50}px) rotate(-5deg) scale(.92)`,offset:.5},{transform:`translate(${x}px,${y}px) rotate(4deg) scale(.12)`}],{duration:540,easing:'cubic-bezier(.5,0,.5,1)'}).finished.catch(()=>{}).then(()=>d.remove())}
 /* the pink layer of a headline slides into line */
 function roll(h){if(!move||!h||!h.animate)return;const e='cubic-bezier(.2,.8,.2,1)';h.firstElementChild.animate([{transform:'translate(-.55em,.2em)'},{transform:'translate(.1em,.02em)',offset:.6},{transform:'translate(.045em,.032em)'}],{duration:620,easing:e});const q=$('h1',h),T=q.textContent;q.innerHTML=T.split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join(' ');const W=$$('.w',q);W.forEach((w,i)=>w.animate([{opacity:0,transform:'translateY(-.16em) scale(1.18)'},{opacity:1,transform:'translateY(.03em) scale(.985)',offset:.65},{opacity:1,transform:'none'}],{duration:300,delay:Math.min(420,i*46-i*i),fill:'backwards',easing:e}));setTimeout(()=>{if(W[0]&&W[0].isConnected)q.textContent=T},820)}
-const rest=()=>{if(aim.x||aim.y){aim={x:0,y:0};go()}},nudge=e=>{if(!move||!cam)return;const r=cv.getBoundingClientRect(),u=(e.clientX-r.left-cam.x)/cam.k,v=(e.clientY-r.top-cam.y)/cam.k;
+const rest=()=>{if(aim.x||aim.y){aim={x:0,y:0};go()}},nudge=e=>{if(!move||!cam||walk)return;const r=cv.getBoundingClientRect(),u=(e.clientX-r.left-cam.x)/cam.k,v=(e.clientY-r.top-cam.y)/cam.k;
  if(u<90||u>1240||v<60||v>880||e.clientY>r.bottom||(e.target.closest&&e.target.closest('.yel,.fu,.map,.after,.take,.ppl,button,a,input,textarea,dialog,#toast')))return rest();const s=innerWidth<=860?54:42;aim={x:(u/1280-.5)*s,y:(v/900-.5)*s*.6};go()};
 for(const k of['pointermove','pointerdown'])addEventListener(k,nudge,{passive:true});addEventListener('pointerup',e=>e.pointerType!=='mouse'&&rest());addEventListener('pointercancel',rest);document.documentElement.addEventListener('pointerleave',rest);
 function setMove(){move=pref&&!calm;$('#mo').hidden=calm;$('#mo').textContent='Motion '+(pref?'on':'off');document.documentElement.classList.toggle('still',!move)}
-$('#mo').onclick=()=>{pref=!pref;ls.set('emb-motion',pref);move=pref;aim={x:0,y:0};hop=null;stride=null;floods=[];sheetNow=sheetNext;dots=[];later=[];setMove();go();say('Motion '+(move?'on':'off'))};setMove();
+$('#mo').onclick=()=>{pref=!pref;ls.set('emb-motion',pref);move=pref;aim={x:0,y:0};hop=null;stride=null;floods=[];sheetNow=sheetNext;dots=[];later=[];setMove();paintPause();if(move)walkSoon();go();say('Motion '+(move?'on':'off'))};setMove();
 function dress(){const cm=!!(store&&meta()&&meta().calm);if(cm!==calm){calm=cm;setMove();if(calm){hop=null;stride=null;dots=[];later=[]}}const w=me&&!host()&&store&&person(me.pid);$('#who').textContent=w?'You’re '+w:'';const l=$('#leave');l.hidden=!me||view==='name';l.textContent=host()?'Start again':'Leave';
  const b=document.body;b.className=(view==='box'?'box-v':view==='step'?'step ask':'start')+(view==='step'||view==='invite'||view==='plan'?' fx':'')+(view==='plan'?' plan':'')+(calm?' calm':'');$('#hd').className=view==='box'||view==='peek'?'end':'';
  $('#credit').hidden=view!=='box';$('#priv').hidden=true;$('.ft').hidden=view!=='box';$('#keep').hidden=!!(me&&store&&store.db);if(!CLAUDE)$('#keep').textContent=up?'':'Your notes stay in this browser.';if($('#on'))$('#on').textContent='Leave out names and private details about real people.'+(up?' Maps are stored online so people can join, and deleted 30 days after the last change.':'');paintMine();$('#priv').textContent=me&&store&&store.db?(host()?me.live?'This map is stored online until 30 days after the last change. Leave out names and private details about real people.':'While people can join, notes are stored online. “Start again” deletes them for everyone.':'Everyone in this session can see your notes. Leave out names and private details about real people.'):'';
- const pv=$('#priv').textContent;if(pv){$('#keep').textContent=pv;$('#keep').hidden=false}
+ paintPause();const pv=$('#priv').textContent;if(pv){$('#keep').textContent=pv;$('#keep').hidden=false}
  paper();ink()}
 
 /* ---------- Screens ---------- */
@@ -497,7 +529,7 @@ function start(focus){view='start';me=null;const h=(location.hash||'').slice(1).
 <div class="pick"><button type="button" class="b" id="eg2">See an example</button><button type="button" class="b alt2" id="open">Start a map</button></div>
 <form id="f" class="yel" style="margin-top:auto" novalidate><label for="aud">We’re making a map for</label><input class="big" type="text" id="aud" autocomplete="off" maxlength="90" placeholder="Adults who can’t swim" aria-describedby="aud-e"><p class="err" id="aud-e"></p>
 <label for="doing" style="display:block;margin-top:14px">They’re trying to</label><input class="big" type="text" id="doing" autocomplete="off" maxlength="120" placeholder="find swimming lessons" aria-describedby="doing-e"><p class="err" id="doing-e"></p>
-<div class="r" style="margin-top:14px"><button class="b">Start the map</button><button type="button" class="t" id="eg">See an example</button></div><p class="on" id="on"></p></form><section id="carry" hidden></section></div>`,focus);dress();joinForm(h);
+<div class="r" style="margin-top:14px"><button class="b">Start the map</button><button type="button" class="t" id="eg">See an example</button></div><p class="on" id="on"></p></form><section id="carry" hidden></section></div>`,focus);dress();joinForm(h);walkSoon();
  if(!up)svcReady.then(u=>{if(u&&view==='start'){joinForm(h);dress()}});
  document.body.classList.remove('form-on');$('#set').open=CLAUDE&&isCode(h);
  $('#eg2').onclick=()=>$('#eg').click();$('#open').onclick=()=>{document.body.classList.add('form-on');ink();$('#aud').focus()};
