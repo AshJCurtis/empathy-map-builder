@@ -165,6 +165,9 @@ html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
 .xb{position:sticky;top:12px;height:0;display:flex;justify-content:flex-end;z-index:2}.xb~* h2{padding-right:44px}
 .x{flex:none;width:48px;height:48px;margin:-14px -14px 0 0;padding:0;background:var(--paper);position:relative;cursor:pointer}.x::before,.x::after{content:"";position:absolute;left:12px;top:22px;width:24px;height:4px;background:currentColor;transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}
 @media(hover:hover){.x:hover{background:var(--blue);color:var(--paper)}}
+
+.pl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}.pl p{font-size:1.2rem;font-weight:600}.sm{font-size:1.2rem;font-weight:600;margin-top:-12px}
+#gap{grid-column:1/-1;margin-top:-22px;font-weight:600}#gap[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -274,7 +277,7 @@ const keepMap=()=>{const m=meta();if(m&&host()&&me.live)ls.set('emb-maps',[{code
 const dropMap=c=>ls.set('emb-maps',mine().filter(x=>x.code!==c));
 const myLink=()=>location.href.split('#')[0]+`#map=${me.code}.${me.key}`;
 const copy=(t,ok,no)=>{try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast(no))}catch(e){toast(no)}};
-const LINK=()=>host()&&me.live?'<p>Your private link opens it on any device. Keep it safe, because anyone who has it can change or delete the map.</p><button type="button" class="t" data-ml>Copy my private link</button>':'';
+const LINK=()=>host()&&me.live?'<div class="pl"><button type="button" class="t" data-ml>Copy my private link</button><p>Only for you. It opens this map anywhere, with full control.</p></div>':'';
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ml],[data-map]');if(!b)return;
  if(b.dataset.map){const m=mine().find(y=>y.code===b.dataset.map);if(m)resume({code:m.code,key:m.key,pid:m.pid,role:'host',db:true,live:true})}
  else copy(myLink(),'Private link copied. Keep it somewhere safe.','Copy didn’t work. Try again.')});
@@ -459,7 +462,7 @@ function setMove(){move=pref&&!calm;$('#mo').hidden=calm;$('#mo').textContent='M
 $('#mo').onclick=()=>{pref=!pref;ls.set('emb-motion',pref);move=pref;aim={x:0,y:0};hop=null;stride=null;floods=[];sheetNow=sheetNext;dots=[];later=[];setMove();go();say('Motion '+(move?'on':'off'))};setMove();
 function dress(){const cm=!!(store&&meta()&&meta().calm);if(cm!==calm){calm=cm;setMove();if(calm){hop=null;stride=null;dots=[];later=[]}}const w=me&&!host()&&store&&person(me.pid);$('#who').textContent=w?'You’re '+w:'';const l=$('#leave');l.hidden=!me||view==='name';l.textContent=host()?'Start again':'Leave';
  const b=document.body;b.className=(view==='box'?'box-v':view==='step'?'step ask':'start')+(view==='step'||view==='invite'||view==='plan'?' fx':'')+(view==='plan'?' plan':'')+(calm?' calm':'');$('#hd').className=view==='box'||view==='peek'?'end':'';
- $('#credit').hidden=view!=='box';$('.ft').hidden=view!=='box';$('#keep').hidden=!!(me&&store&&store.db);if(!CLAUDE)$('#keep').textContent=up?'':'Your notes stay in this browser.';if($('#on'))$('#on').textContent=up?'Maps are stored online so people can join. They’re deleted 30 days after the last change.':'';paintMine();$('#priv').textContent=me&&store&&store.db?(host()?me.live?'This map is stored online until 30 days after the last change. Leave out names and private details about real people.':'While people can join, notes are stored online. “Start again” deletes them for everyone.':'Everyone in this session can see your notes. Leave out names and private details about real people.'):'';
+ $('#credit').hidden=view!=='box';$('#priv').hidden=true;$('.ft').hidden=view!=='box';$('#keep').hidden=!!(me&&store&&store.db);if(!CLAUDE)$('#keep').textContent=up?'':'Your notes stay in this browser.';if($('#on'))$('#on').textContent='Leave out names and private details about real people.'+(up?' Maps are stored online so people can join, and deleted 30 days after the last change.':'');paintMine();$('#priv').textContent=me&&store&&store.db?(host()?me.live?'This map is stored online until 30 days after the last change. Leave out names and private details about real people.':'While people can join, notes are stored online. “Start again” deletes them for everyone.':'Everyone in this session can see your notes. Leave out names and private details about real people.'):'';
  const pv=$('#priv').textContent;if(pv){$('#keep').textContent=pv;$('#keep').hidden=false}
  paper();ink()}
 
@@ -535,16 +538,16 @@ function invite(){view='invite';const s=!!store.db,url=location.href.split('#')[
  $('#set').open=false;show(`<div class="col">${H1(s?'Bring everyone in':'Who’s in the room?','m')}${s?`<p class="lede">${me.live?'Send people the guest link, or ask them to open “Settings” on this page and type in this code.':'Ask people to open “Settings” in this tool and type in this code.'}</p><div class="h code${LEN>4?' six':''}"><span aria-hidden="true">${me.code}</span><p aria-label="Code: ${me.code.split('').join(' ')}" role="img" style="position:relative;z-index:1;mix-blend-mode:multiply">${me.code}</p></div>`:`<p class="lede">Add names and the tool will take turns asking people. You’ll type the notes for everyone.</p>`}
 <div class="r"><button type="button" class="b" id="go">Ask the first question</button>${me.live?'<button type="button" class="t" id="cp">Copy the guest link</button>':''}</div>
 <h2 class="vh">Who’s here</h2><ul class="ppl" id="ppl" style="width:min(100%,46rem)"></ul>
-<section class="back"><h2>If you close this page</h2><p>Open it again in this browser and your map will still be here.</p>${LINK()}</section>
-${s?'<details class="more" id="mr"><summary>More options</summary><div class="in">':''}<form id="f" class="yel" novalidate><div class="addp"><div><label for="nm">${s?'Someone without a screen':'First name'}</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="off" aria-describedby="nm-e"></div><div><label for="jb">Their job (optional)</label><input class="big" type="text" id="jb" maxlength="50" autocomplete="off"></div><button class="t">Add</button></div><p class="err" id="nm-e"></p></form>
-<fieldset class="opt" id="opt"></fieldset><button type="button" class="t" data-g="lead">How to lead a session</button>${s?'</div></details>':''}</div>`);opts();if($('#mr'))$('#mr').open=!!(meta().auto&&meta().calm);
+<section class="back"><p>If you close this page, open it again in this browser and your map will still be here.</p>${LINK()}</section>
+${s?'<details class="more" id="mr"><summary>Add someone without a screen</summary><div class="in">':''}<form id="f" class="yel" novalidate><div class="addp"><div><label for="nm">First name</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="off" aria-describedby="nm-e"></div><div><label for="jb">Their job (optional)</label><input class="big" type="text" id="jb" maxlength="50" autocomplete="off"></div><button class="t">Add</button></div><p class="err" id="nm-e"></p></form>${s?'</div></details>':''}
+<fieldset class="opt" id="opt"></fieldset></div>`);opts();
  $('#go').onclick=()=>{setMeta({view:'step'});view='going';nextQ(true);route()};
  if($('#cp'))$('#cp').onclick=()=>copy(url,'Guest link copied. Anyone who has it can join.','Copy didn’t work. Share the code instead.');
  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter a first name';return n.focus()}$('#nm-e').textContent='';
   store.put(uid(),{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim(),room:true});n.value=$('#jb').value='';n.focus();paint();say('Added')};paint()}
 
 function opts(){const o=$('#opt'),m=meta();if(!o||!m)return;
- o.innerHTML=`<legend>How you want to run it</legend>${m.auto&&m.calm?'<p id="why">This sounds like a sensitive subject, so the calm version is on.</p>':''}<label><input type="checkbox" id="oc" ${m.calm?'checked':''}><span><b>Calm version</b> No shoe, bright colours or movement. Good for subjects like illness, loss or debt.</span></label>${SM?`<label><input type="checkbox" id="oa" ${m.ai?'checked':''}><span><b>Let Claude ask the follow-ups</b> Claude reads each note and asks one question back. It uses your Claude account, so leave out names and private details.</span></label>`:''}`;
+ o.innerHTML=`<legend class="vh">How you want to run it</legend>${m.auto&&m.calm?'<p id="why">This sounds like a sensitive subject, so the calm version is on.</p>':''}<label><input type="checkbox" id="oc" ${m.calm?'checked':''}><span><b>Calm version</b> No shoe, bright colours or movement. Good for subjects like illness, loss or debt.</span></label>${SM?`<label><input type="checkbox" id="oa" ${m.ai?'checked':''}><span><b>Let Claude ask the follow-ups</b> Claude reads each note and asks one question back. It uses your Claude account, so leave out names and private details.</span></label>`:''}`;
  $('#oc').onchange=e=>{const c=e.target.checked;setMeta({calm:c,auto:false});$('#why')?.remove();$('#shoe');paint();say('Calm version '+(c?'on':'off'))};if($('#oa'))$('#oa').onchange=e=>{setMeta({ai:e.target.checked});say('Claude follow-ups '+(e.target.checked?'on':'off'))}}
 
 function stepView(){view='step';const h=host();
@@ -584,7 +587,7 @@ function paint(){const m=meta();if(!m)return;dress();
   if($('#fu').dataset.k!==key){$('#fu').dataset.k=key;$('#fu').innerHTML=fu?`<section class="fu" aria-label="Follow-up"><p>${esc(curl(fu.why))}</p><p class="q2">${esc(curl(fu.ask))}</p><div class="r">${host()&&!fu.acts.includes('skip')?'<button type="button" class="t" data-fu="ask">Ask everyone this</button>':''}${fu.acts.map(a=>`<button type="button" class="t" data-fu="${a}">${L[a]}</button>`).join('')}<button type="button" class="t" data-fu="x">Dismiss</button></div></section>`:''}
   const l=notes(s.id),ic=all('idea').length;$('#got').innerHTML=l.slice().reverse().map(noteEl).join('')+(ic?`<li class="sub">${ic} ${ic===1?'idea':'ideas'} saved for later</li>`:'');
   if(host()){$('#nx').textContent=m.step<5?'Next: '+STEPS[m.step+1].name.toLowerCase():'Next: decisions';$('#sw').hidden=all('person').length<2;const c=l.length;$('#cue').textContent=c<3?'':'Ready to move on?'}
-  const tw=q.label==='What if?';$('#hint').innerHTML=(notes().length?'':'<b>Hunch:</b> you think it’s true. <b>Evidence:</b> you’ve seen or heard it. '+(calm?'':'Only evidence prints in full colour. ')+'')+(tw?'<b>What if?</b> changes their day, to help you spot something new.':'');$('#hint').hidden=!$('#hint').textContent;const st=$('.help1',main);if(st)st.hidden=!!fu}
+  $('#hint').innerHTML=(notes().length?'':'<b>Hunch:</b> you think it’s true. <b>Evidence:</b> you’ve seen or heard it. '+(calm?'':'Only evidence prints in full colour. ')+'');$('#hint').hidden=!$('#hint').textContent;const st=$('.help1',main);if(st)st.hidden=!!fu}
  if(view==='plan')paintPlan();
  if(view==='box'||view==='peek')paintBox();fresh.clear()}
 
@@ -598,7 +601,7 @@ const doEl=d=>`<li><span><b>${esc(doText(d))}</b>${d.who?` <span class="m">(${es
 function planView(){view='plan';const h=host();
  show(`<div class="col"><p id="sh"></p>${H1('','','q')}${h?'<div class="r"><button type="button" class="t" id="more">Pick another note</button></div>':''}
 <form id="f" class="yel" novalidate><fieldset class="two kinds"><legend class="vh">What kind of decision is it?</legend>${Object.entries(KIND).map(([k,[n]])=>`<label><input type="radio" name="kind" value="${k}"><i class="dot" aria-hidden="true"></i>${n}</label>`).join('')}</fieldset>
-<label for="n" id="nl" class="lead"></label><textarea class="big" id="n" maxlength="200" rows="1" aria-describedby="n-e"></textarea><p class="err" id="n-e"></p><div class="r sp" style="margin-top:10px;align-items:end"><div class="own"><label for="ow">Who will do it? (optional)</label><input type="text" class="big" id="ow" maxlength="40" autocomplete="off"></div><button class="b">Add decision</button></div></form>
+<label for="n" id="nl" class="vh"></label><textarea class="big" id="n" maxlength="200" rows="1" aria-describedby="n-e"></textarea><p class="err" id="n-e"></p><div class="r sp" style="margin-top:10px;align-items:end"><div class="own"><label for="ow">Who will do it? (optional)</label><input type="text" class="big" id="ow" maxlength="40" autocomplete="off"></div><button class="b">Add decision</button></div></form>
 <ul id="got" class="dos" style="width:min(100%,46rem)"></ul>
 <div class="bar${h?' on':''}" style="margin-top:auto"><div class="r">${h?'<button type="button" class="t" id="bk">Back</button>':''}<button type="button" class="t" id="pk">See the map</button></div>${h?`<p id="cue"></p><button type="button" class="b" id="nx" aria-describedby="cue">${'See the poster'}</button>`:''}</div></div>`);
  const lead=()=>{$('#nl').textContent=KIND[$('[name=kind]:checked')?.value||'add'][1]};
@@ -619,9 +622,9 @@ function paintPlan(){const n=planNow(),d=all('do');if(!n)return;const s=STEPS.fi
 
 function boxView(only){const from=view;view=only?'peek':'box';const h=host(),m=meta();
  show(`<div class="fin">${H1(cap(m.audience))}<p id="bd"></p><p id="dr"></p><div class="r">${only?'<button type="button" class="b" id="bk">Back to the question</button>':`<button type="button" class="b" id="pdf">Save the poster</button>${h?`<button type="button" class="t" id="bk">${notes().length?'Back to decisions':'Back to the questions'}</button>`:''}`}</div></div>
-<div class="map" id="map"><p class="key">${MARK(0)}Hunch ${MARK(1)}Evidence</p>${STEPS.map((s,i)=>`<section class="c${i}"></section>`).join('')}</div>
+<div class="map" id="map"><p class="key">${MARK(0)}Hunch ${MARK(1)}Evidence</p><p id="gap"></p>${STEPS.map((s,i)=>`<section class="c${i}"></section>`).join('')}</div>
 ${only?'':`<div class="after"><section class="wideb"><h2>What we’ll do</h2><ul id="dos" class="dos"></ul></section><section><h2 id="ch"></h2><p id="cp2" style="margin-bottom:20px"></p><div id="chk"></div></section><section id="lat"><h2>Ideas for later</h2><ul class="ideas" id="ideas"></ul></section></div>
-<section class="last">${h&&!m.eg?`<div class="back"><h2>Come back to this map</h2><p>Open this page again in this browser and your map will still be here.</p>${LINK()}</div>`:''}<details class="more"><summary>Before you go: 2 questions to finish on</summary><div class="in two-up"><div><label class="f" for="c1">What surprised you most?</label><textarea class="box" id="c1" maxlength="400"></textarea></div><div><label class="f" for="c2">What would they want you to do first?</label><textarea class="box" id="c2" maxlength="400"></textarea></div></div></details>
+<section class="last">${h&&!m.eg?`<div class="back"><h2>Come back to this map</h2><p>${me.live?'It’s saved until 30 days after the last change. ':''}Open this page again in this browser to get back to it.</p>${LINK()}</div>`:''}<details class="more"><summary>Before you go: 2 questions to finish on</summary><div class="in two-up"><div><label class="f" for="c1">What surprised you most?</label><textarea class="box" id="c1" maxlength="400"></textarea></div><div><label class="f" for="c2">What would they want you to do first?</label><textarea class="box" id="c2" maxlength="400"></textarea></div></div></details>
 <details class="more"><summary>Other ways to save it</summary><div class="in r" id="saves"></div></details></section>`}`);
  if(only)$('#bk').onclick=()=>{peek=false;route()};
  else{if(h){$('#bk').onclick=()=>{if(notes().length){setMeta({view:'plan'});return route()}setMeta({view:'step',step:meta().step||0});if(!meta().qs?.[step().id])nextQ(true);route()};}
@@ -633,7 +636,8 @@ let chkKey;
 function paintBox(){const m=meta(),l=notes(),g=l.filter(n=>!n.sure),e=l.length-g.length;
  $('#dr').innerHTML=g.length?`<b>Draft.</b> ${g.length===l.length?'Every note is a hunch.':g.length===1?`1 of ${l.length} notes is a hunch.`:`${g.length} of ${l.length} notes are hunches.`}`:'';$('#dr').hidden=!g.length;
  $('#bd').textContent=`They’re trying to ${low(m.doing)}. ${g.length?'':`All ${l.length} notes are based on evidence.`}`;
- STEPS.forEach((s,i)=>{const n=notes(s.id);$('#map .c'+i).innerHTML=`<h2>${s.name}</h2>${n.length?`<ul>${n.map(noteEl).join('')}</ul>`:'<p>Nothing here. Is there nothing to say, or do you not know yet?</p>'}`});
+ STEPS.forEach((s,i)=>{const n=notes(s.id);$('#map .c'+i).innerHTML=`<h2>${s.name}</h2>${n.length?`<ul>${n.map(noteEl).join('')}</ul>`:'<p>No notes yet</p>'}`});
+ const gaps=STEPS.filter(s=>!notes(s.id).length).length;$('#gap').hidden=!gaps;$('#gap').textContent=`${gaps===1?'1 box is':gaps+' boxes are'} empty. Is there nothing to say, or do you not know yet?`;
  if(view==='peek')return;
  const ds=all('do');$('#dos').innerHTML=ds.length?ds.map(doEl).join(''):'<li>No decisions yet.</li>';
  $('#ch').textContent=g.length?`${g.length} ${g.length===1?'hunch':'hunches'} to check`:'No hunches to check';
@@ -738,7 +742,7 @@ $('#leave').onclick=()=>{const h=host();if(h&&me.live)return leaveLive();dlg.set
  dlg.oncancel=null;dlg.showModal();$('#no').onclick=()=>{dlg.close();$('#leave').focus()};
  $('#yes').onclick=async()=>{if(h){const s=store;$('#yes').textContent='Deleting…';if(s.db){s.off();const ids=[...s.items.keys()].filter(i=>i!=='meta').concat('meta');await Promise.all(ids.map(i=>s.col.doc(i).delete().catch(()=>{})))}else ls.del(s.key)}quit()}};
 function leaveLive(){dlg.setAttribute('aria-labelledby','dh');dlg.oncancel=null;
- dlg.innerHTML=`${X}<div style="display:grid;gap:20px"><h2 id="dh" style="margin:0">Start a new map?</h2><p>This map will stay online until 30 days after the last change. You’ll find it on the start page, on this device.</p><p>To open it on another device, copy your private link first. Anyone who has that link can change or delete the map.</p><div class="r"><button type="button" class="b" id="yes">Start a new map</button></div><div class="r"><button type="button" class="t" id="pl">Copy my private link</button><button type="button" class="t" id="dm">Delete this map</button></div><p class="err" id="dm-e" role="status"></p></div>`;
+ dlg.innerHTML=`${X}<div style="display:grid;gap:20px"><h2 id="dh" style="margin:0">Start a new map?</h2><p>This map is saved. You’ll find it on the start page.</p><div class="r"><button type="button" class="b" id="yes">Start a new map</button></div><div class="r"><button type="button" class="t" id="pl">Copy my private link</button><button type="button" class="t" id="dm">Delete this map</button></div><p class="sm">Your private link is only for you. It opens this map anywhere, with full control.</p><p class="err" id="dm-e" role="status"></p></div>`;
  dlg.showModal();$('#yes').focus();$('#yes').onclick=()=>{if(store.db.out.size)return $('#dm-e').textContent='Some notes haven’t sent yet. Check your connection and try again.';keepMap();quit()};
  $('#pl').onclick=()=>{const e=$('#dm-e'),no=()=>e.textContent='Copy didn’t work. Try again.';try{navigator.clipboard.writeText(myLink()).then(()=>e.textContent='Private link copied',no)}catch(x){no()}};
  $('#dm').onclick=async()=>{const b=$('#dm'),e=$('#dm-e');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yes, delete every note';e.textContent='This deletes the map for everyone. You can’t undo it.';return}
