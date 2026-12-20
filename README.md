@@ -1,6 +1,6 @@
 # Empathy map builder
 
-An interactive tool for building an empathy map with a team or a client, by [Ash Curtis](https://ashjcurtis.github.io/).
+I don't have a Lucid or Miro account, so instead of signing up for one, I've built my own tool for creating an empathy map with a team. It's by me, [Ash Curtis](https://ashjcurtis.github.io/).
 
 [Try the empathy map builder](https://ashjcurtis.github.io/empathy-map-builder/)
 
@@ -29,4 +29,4 @@ The tool is designed to work with a keyboard, on small screens and with motion t
 
 ## How it was made
 
-I came up with the idea and directed the design. I used Claude, an AI tool, to build it, draw the shoe and help write the questions.
+I came up with the idea and directed the design. I used Claude, an AI tool, to build it and draw the shoe.
