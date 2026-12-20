@@ -6,7 +6,7 @@
 <meta name="description" content="Build an empathy map with your team, one question at a time. Everyone adds notes from their own screen, and each answer prints another part of a shoe.">
 <title>Empathy map builder, by Ash Curtis</title>
 <link rel="canonical" href="https://ashjcurtis.github.io/empathy-map-builder/">
-<meta property="og:type" content="website"><meta property="og:title" content="Empathy map builder, by Ash Curtis"><meta property="og:description" content="Build an empathy map with your team, one question at a time, then decide what to do. Each answer prints another part of a shoe."><meta property="og:url" content="https://ashjcurtis.github.io/empathy-map-builder/"><meta property="og:image" content="https://ashjcurtis.github.io/empathy-map-builder/social-preview.png"><meta property="og:image:alt" content="The words “What’s it like to be them?” next to a screen print of a high-top trainer"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Empathy map builder, by Ash Curtis"><meta property="og:description" content="Build an empathy map with your team, one question at a time, then decide what to do. Each answer prints another part of a shoe."><meta property="og:url" content="https://ashjcurtis.github.io/empathy-map-builder/"><meta property="og:image" content="https://ashjcurtis.github.io/empathy-map-builder/social-preview.png"><meta property="og:image:alt" content="The words “Walk a mile” next to a screen print of a high-top trainer"><meta name="twitter:card" content="summary_large_image">
 <meta name="service" content="https://empathy-map.ashcurtis23.workers.dev">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -493,7 +493,7 @@ function help(k){const[t,f]=HELP[k];dlg.setAttribute('aria-labelledby','dh');dlg
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g]');if(b)help(b.dataset.g)});$('#set').addEventListener('toggle',()=>{if($('#set').open)$('#set').scrollIntoView({block:'nearest'})});
 
 function start(focus){view='start';me=null;const h=(location.hash||'').slice(1).toUpperCase();
- show(`<div class="col">${H1('What’s it like to be them?')}<p class="by">An empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a>.</p><p class="lede">Answer 6 questions about your audience together, then decide what to do. Each answer prints part of the shoe.</p>
+ show(`<div class="col">${H1('Walk a mile')}<p class="by">An empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a>.</p><p class="lede">Answer 6 questions about your audience together, then decide what to do. Each answer prints part of the shoe.</p>
 <div class="pick"><button type="button" class="b" id="eg2">See an example</button><button type="button" class="b alt2" id="open">Start a map</button></div>
 <form id="f" class="yel" style="margin-top:auto" novalidate><label for="aud">We’re making a map for</label><input class="big" type="text" id="aud" autocomplete="off" maxlength="90" placeholder="Adults who can’t swim" aria-describedby="aud-e"><p class="err" id="aud-e"></p>
 <label for="doing" style="display:block;margin-top:14px">They’re trying to</label><input class="big" type="text" id="doing" autocomplete="off" maxlength="120" placeholder="find swimming lessons" aria-describedby="doing-e"><p class="err" id="doing-e"></p>
