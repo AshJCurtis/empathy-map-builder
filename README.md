@@ -10,10 +10,11 @@ Please note, this next section has been written by AI, not me. You might find it
 
 ## How it works
 
-One person shares their screen and types. The tool asks 6 questions about an audience, with follow-up questions to keep people talking. Each answer prints another part of the shoe.
+One person shares their screen and leads. Everyone else can join with a link or a code and add notes from their own screen. The tool asks 6 questions about an audience, with follow-up questions to keep people talking. Each answer prints another part of the shoe.
 
 - **Hunches** print in one colour. **Evidence** prints in full colour, so you can see how much you're guessing.
 - The last step turns your notes into decisions.
+- You can come back to a map for 30 days after the last change.
 - You can save a poster, a spreadsheet or plain text.
 - There's a calm version for sensitive subjects, with no shoe, bright colours or movement.
 
@@ -21,7 +22,9 @@ There's a short guide in the tool for anyone leading a session for the first tim
 
 ## Privacy
 
-Your notes stay in your browser. Nothing is sent to a server. Use "Start again" to delete a map.
+Maps are stored online so people can join. Each map is deleted 30 days after its last change, or when the person leading deletes it. Anyone with the link or code can see the notes while the map is online, so leave out names and private details about real people.
+
+If the online service is off, your notes stay in your browser. [How the service works](service/README.md).
 
 The tool loads its fonts from Google Fonts. It loads a small PDF library from jsDelivr when you save a poster.
 

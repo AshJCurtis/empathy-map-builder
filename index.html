@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Build an empathy map with your team, one question at a time, then decide what to do. Each answer prints another part of a shoe.">
+<meta name="description" content="Build an empathy map with your team, one question at a time. Everyone adds notes from their own screen, and each answer prints another part of a shoe.">
 <title>Empathy map builder, by Ash Curtis</title>
 <link rel="canonical" href="https://ashjcurtis.github.io/empathy-map-builder/">
 <meta property="og:type" content="website"><meta property="og:title" content="Empathy map builder, by Ash Curtis"><meta property="og:description" content="Build an empathy map with your team, one question at a time, then decide what to do. Each answer prints another part of a shoe."><meta property="og:url" content="https://ashjcurtis.github.io/empathy-map-builder/"><meta property="og:image" content="https://ashjcurtis.github.io/empathy-map-builder/social-preview.png"><meta property="og:image:alt" content="The words “What’s it like to be them?” next to a screen print of a high-top trainer"><meta name="twitter:card" content="summary_large_image">
+<meta name="service" content="https://empathy-map.ashcurtis23.workers.dev">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@600..900&family=Bagel+Fat+One&display=swap">
@@ -126,13 +127,18 @@ html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
 #set summary::before{content:"";width:.5em;height:.5em;border:solid;border-width:0 4px 4px 0;transform:rotate(-45deg);margin:0 4px 0 2px}#set[open] summary::before{transform:rotate(45deg);margin-top:-.25em}
 @media(hover:hover){#set summary:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}}
 .set{display:grid;gap:6px;justify-items:start;border-top:4px solid;padding:10px 0 12px;margin-top:4px;font-size:1.375rem}#joinbox:empty{display:none}.set #mo,.set .t{min-height:44px;font-size:inherit;font-weight:800;text-decoration-thickness:3px}.set #keep{max-width:24em;font-size:1.2rem}
+
+/* your own maps, and the longer code */
+#mine:empty{display:none}#mine h2{font:inherit;font-weight:700;margin:0}#mine ul{list-style:none;margin:0;padding:0}#mine .t{overflow-wrap:anywhere}#mine p{max-width:24em;font-size:1.2rem;margin:0 0 4px}
+:root .h.code.six{font-size:clamp(3.4rem,7.4vw,12rem)!important}@media(max-width:860px){:root .h.code.six{font-size:15.5vw!important}}
+.on{font-size:1.2rem;font-weight:600;max-width:26em;margin-top:12px}.on:empty,#keep:empty{display:none}
 </style>
 </head>
 <body>
 <header id="hd"><span id="who"></span><button type="button" class="t" style="min-height:30px" id="leave" hidden></button></header>
 <main><div class="stage"><div class="shoe" id="shoe" role="img" aria-label="A trainer, ready to print"></div></div><div id="main"><noscript><p class="col">This tool needs JavaScript to run.</p></noscript></div></main>
 <footer><div class="ft"><span id="priv"></span><span id="credit">Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></span></div>
-<details id="set"><summary>Settings</summary><div class="set"><div id="joinbox"></div><button type="button" class="t" data-g="lead">How to lead a session</button><button type="button" class="t" id="mo">Motion on</button><p id="keep">Your notes stay in this browser unless you invite people to join.</p></div></details></footer>
+<details id="set"><summary>Settings</summary><div class="set"><div id="joinbox"></div><div id="mine"></div><button type="button" class="t" data-g="lead">How to lead a session</button><button type="button" class="t" id="mo">Motion on</button><p id="keep">Your notes stay in this browser unless you invite people to join.</p></div></details></footer>
 <div id="live" class="vh" aria-live="polite"></div>
 <div id="toast" role="region" aria-label="Message" hidden><span></span><button type="button" hidden>Undo</button></div>
 <dialog id="dlg"></dialog>
@@ -200,7 +206,48 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const main=$('#main'),dlg=$('#dlg'),CLAUDE=!!(window.claude&&window.claude.use);
 let DB=null,DL=null,dbReady=CLAUDE?Promise.resolve(window.claude.use('db')).then(d=>DB=d,()=>null):Promise.resolve(null);
 if(CLAUDE)Promise.resolve(window.claude.use('downloads')).then(d=>{DL=d;paintSave()},()=>{});
+/* Outside Claude, an online service can do the same job. Its address is in <meta name="service">. */
+const SVC=!CLAUDE&&document.querySelector('meta[name=service]')?.content||'',LEN=CLAUDE?4:6,isCode=c=>new RegExp(`^[A-Z]{${LEN}}$`).test(c);
+let up=false;const svcReady=SVC?fetch(SVC+'/').then(r=>up=r.ok,()=>false):Promise.resolve(false);
+const hexKey=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined),ms))]);
+
+/* Talks to the online service. It reconnects by itself and sends anything you added while you were offline. */
+class Live{
+ constructor(me){this.me=me;this.map=new Map();this.out=new Map();this.n=0;this.tries=0;this.state='';this.on=()=>{if(!this.ws&&document.visibilityState==='visible'){clearTimeout(this.rt);this.open()}};
+  addEventListener('online',this.on);document.addEventListener('visibilitychange',this.on);this.open()}
+ collection(){return this}
+ doc(id){return{set:v=>this.send({t:'set',id,v}),delete:()=>this.send({t:'del',id})}}
+ onSnapshot(cb){this.cb=cb;return()=>this.close()}
+ emit(){this.cb&&this.cb({docs:[...this.map].map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}
+ send(m){return new Promise((res,rej)=>{m.n=++this.n;this.out.set(m.n,{m,res,rej});if(this.live)this.ws.send(JSON.stringify(m))})}
+ open(){if(this.dead||this.ws)return;const ws=this.ws=new WebSocket(SVC.replace(/^http/,'ws')+'/maps/'+this.me.code),{role,key,pid}=this.me;
+  this.slow=setTimeout(()=>ws.close(),9000);
+  ws.onopen=()=>ws.send(JSON.stringify({t:'hi',role,key,pid}));ws.onmessage=e=>{if(this.ws===ws)this.get(e.data)};ws.onclose=()=>{if(this.ws===ws)this.lost()}}
+ get(d){clearTimeout(this.pong);if(d==='pong')return;const m=JSON.parse(d),o=this.out.get(m.n);
+  if(m.t==='all'){clearTimeout(this.slow);this.map=new Map(m.items);this.live=true;this.had=true;this.tries=0;clearTimeout(this.ot);if(this.off){this.off=false;toast('Back online')}
+   this.beat=setInterval(()=>{this.ws.send('ping');this.pong=setTimeout(()=>{const w=this.ws;this.lost();w&&w.close()},8000)},25000);for(const{m}of this.out.values())this.ws.send(JSON.stringify(m));this.emit()}
+  else if(m.t==='set'){this.map.set(m.id,m.v);this.emit()}else if(m.t==='del'){this.map.delete(m.id);this.emit()}
+  else if(m.t==='ok'&&o){this.out.delete(m.n);o.m.t==='set'?this.map.set(o.m.id,o.m.v):this.map.delete(o.m.id);o.res()}
+  else if(m.t==='no'&&o){if(m.why==='slow_down')setTimeout(()=>this.live&&this.ws.send(JSON.stringify(o.m)),3000);else{this.out.delete(m.n);o.rej({code:m.why});this.emit()}}
+  else if(['none','gone','not_allowed'].includes(m.t)||(!this.had&&['slow_down','full'].includes(m.t))){this.state=m.t;this.map=new Map();const f=this.ended;this.close();this.emit();f&&f()}}
+ lost(){this.ws=null;this.live=false;clearInterval(this.beat);clearTimeout(this.pong);clearTimeout(this.slow);if(this.dead)return;
+  if(this.had&&!this.off&&!this.ot)this.ot=setTimeout(()=>{this.ot=0;if(!this.live&&!this.dead){this.off=true;toast('You’re offline. Keep going, and your notes will send when you’re back.')}},3000);
+  this.rt=setTimeout(()=>this.open(),Math.min(15000,500*2**this.tries++)*(.7+Math.random()*.6))}
+ close(){this.dead=true;this.live=false;clearInterval(this.beat);for(const t of[this.rt,this.ot,this.slow,this.pong])clearTimeout(t);removeEventListener('online',this.on);document.removeEventListener('visibilitychange',this.on);const w=this.ws;this.ws=null;try{w&&w.close()}catch(e){}}
+ end(){return new Promise((res,rej)=>{if(!this.live)return rej();this.ended=res;this.cb=null;this.ws.send('{"t":"end","id":"end"}');setTimeout(rej,6000)})}
+}
+addEventListener('beforeunload',e=>{if(store&&store.db instanceof Live&&store.db.out.size)e.preventDefault()});
+
+/* Maps you lead, so you can open them again on this device */
+const mine=()=>(ls.get('emb-maps')||[]).filter(m=>Date.now()-m.at<30*864e5);
+const keepMap=()=>{const m=meta();if(m&&host()&&me.live)ls.set('emb-maps',[{code:me.code,key:me.key,pid:me.pid,name:m.audience,at:Date.now()},...mine().filter(x=>x.code!==me.code)].slice(0,20))};
+const dropMap=c=>ls.set('emb-maps',mine().filter(x=>x.code!==c));
+const myLink=()=>location.href.split('#')[0]+`#map=${me.code}.${me.key}`;
+const copy=(t,ok,no)=>{try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast(no))}catch(e){toast(no)}};
+function paintMine(){const b=$('#mine'),l=me?[]:mine();b.innerHTML=me&&host()&&me.live?'<button type="button" class="t" id="ml">Copy my private link</button><p>It opens this map on any device. Anyone who has it can change or delete the map.</p>':l.length&&up?`<h2>Your maps</h2><ul>${l.map(m=>`<li><button type="button" class="t" data-map="${m.code}">${esc(cap(m.name))}</button></li>`).join('')}</ul>`:'';
+ if($('#ml'))$('#ml').onclick=()=>copy(myLink(),'Private link copied','Copy didn’t work. Try again.');
+ $$('[data-map]',b).forEach(x=>x.onclick=()=>{const m=mine().find(y=>y.code===x.dataset.map);if(m)resume({code:m.code,key:m.key,pid:m.pid,role:'host',db:true,live:true})})}
 
 /* One shared list of items per map. With a database it syncs live, otherwise it stays in this browser. */
 class Store{
@@ -379,7 +426,7 @@ function setMove(){move=pref&&!calm;$('#mo').hidden=calm;$('#mo').textContent='M
 $('#mo').onclick=()=>{pref=!pref;ls.set('emb-motion',pref);move=pref;aim={x:0,y:0};hop=null;stride=null;floods=[];sheetNow=sheetNext;dots=[];later=[];setMove();go();say('Motion '+(move?'on':'off'))};setMove();
 function dress(){const cm=!!(store&&meta()&&meta().calm);if(cm!==calm){calm=cm;setMove();if(calm){hop=null;stride=null;dots=[];later=[]}}const w=me&&!host()&&store&&person(me.pid);$('#who').textContent=w?'You’re '+w:'';const l=$('#leave');l.hidden=!me||view==='name';l.textContent=host()?'Start again':'Leave';
  const b=document.body;b.className=(view==='box'?'box-v':view==='step'?'step ask':'start')+(view==='step'||view==='invite'||view==='plan'?' fx':'')+(view==='plan'?' plan':'')+(calm?' calm':'');$('#hd').className=view==='box'||view==='peek'?'end':'';
- $('#credit').hidden=view==='start';$('#keep').hidden=!!(me&&store&&store.db);if(!CLAUDE)$('#keep').textContent='Your notes stay in this browser.';$('#priv').textContent=me&&store&&store.db?(host()?'While people can join, notes are stored online. “Start again” deletes them for everyone.':'Everyone in this session can see your notes. Leave out names and private details about real people.'):'';
+ $('#credit').hidden=view==='start';$('#keep').hidden=!!(me&&store&&store.db);if(!CLAUDE)$('#keep').textContent=up?'':'Your notes stay in this browser.';if($('#on'))$('#on').textContent=up?'Maps are stored online so people can join. They’re deleted 30 days after the last change.':'';paintMine();$('#priv').textContent=me&&store&&store.db?(host()?me.live?'This map is stored online until 30 days after the last change. Leave out names and private details about real people.':'While people can join, notes are stored online. “Start again” deletes them for everyone.':'Everyone in this session can see your notes. Leave out names and private details about real people.'):'';
  paper();ink()}
 
 /* ---------- Screens ---------- */
@@ -394,7 +441,7 @@ const noteEl=n=>{const b=n.by&&person(n.by),can=host()||n.by===me.pid;return `<l
 /* help for whoever is leading, and what each label means */
 const HELP={lead:['How to lead a session',()=>{const m=store&&meta(),who=m?low(m.audience):'the people you want to reach';return `<p>You don’t need to have done this before. The tool asks the questions. Your job is to keep people talking.</p>
 <h3>Before you start</h3><ul><li>Allow an hour.</li><li>Pick one group of people who are trying to do one thing.</li><li>Invite up to 6 people. Include someone who talks to this audience every week.</li><li>Ask everyone to bring things they’ve seen or heard, such as emails, call notes or survey answers. Leave out names and private details.</li><li>Click through “See an example” so you know where you’ll end up.</li></ul>
-<h3>Read this out to start</h3><p class="say">“We’re going to spend some time thinking about ${esc(who)}. I’ll ask 6 questions. ${CLAUDE?'Add your own notes, or say them and I’ll type.':'Tell me what you think and I’ll type it in.'} If you know something, tell us how you know. If you’re guessing, that’s fine, just say so.”</p>
+<h3>Read this out to start</h3><p class="say">“We’re going to spend some time thinking about ${esc(who)}. I’ll ask 6 questions. ${CLAUDE||up?'Add your own notes, or say them and I’ll type.':'Tell me what you think and I’ll type it in.'} If you know something, tell us how you know. If you’re guessing, that’s fine, just say so.”</p>
 <h3>Rough timings</h3><ul><li>Getting everyone in: 5 minutes</li><li>The 6 questions: 5 minutes each</li><li>Deciding what to do: 15 minutes</li><li>Looking at the map together: 5 minutes</li></ul>
 <h3>If you get stuck</h3><dl><dt>It goes quiet</dt><dd>Wait a few seconds. Then choose “Ask another way” or “What if?”.</dd><dt>It’s a sensitive subject</dt><dd>Turn on the calm version before you start. Let people pass on a question.</dd><dt>One person does all the talking</dt><dd>Choose “Ask someone else”. The tool picks the next person for you.</dd><dt>People disagree</dt><dd>Add both notes as hunches. You can check them later.</dd><dt>Someone jumps to a fix</dt><dd>Type it in and choose “Save for later”. Then go back to the question.</dd><dt>You’re not sure when to move on</dt><dd>Aim for about 3 notes. Move on sooner if people start repeating themselves.</dd></dl>
 <h3>To finish</h3><ul><li>Use the last step to turn notes into decisions. 3 good ones are plenty.</li><li>Go through the hunches and agree how you’ll check each one.</li><li>Save the poster and send it to everyone.</li></ul>`}],
@@ -407,9 +454,9 @@ function start(focus){view='start';me=null;const h=(location.hash||'').slice(1).
 <div class="pick"><button type="button" class="b" id="eg2">See an example</button><button type="button" class="b alt2" id="open">Start a map</button></div>
 <form id="f" class="yel" style="margin-top:auto" novalidate><label for="aud">We’re making a map for</label><input class="big" type="text" id="aud" autocomplete="off" maxlength="90" placeholder="Adults who can’t swim" aria-describedby="aud-e"><p class="err" id="aud-e"></p>
 <label for="doing" style="display:block;margin-top:14px">They’re trying to</label><input class="big" type="text" id="doing" autocomplete="off" maxlength="120" placeholder="find swimming lessons" aria-describedby="doing-e"><p class="err" id="doing-e"></p>
-<div class="r" style="margin-top:14px"><button class="b">Start the map</button><button type="button" class="t" id="eg">See an example</button></div></form></div>`,focus);dress();
- if(!$('#j')&&CLAUDE){const j=document.createElement('form');j.id='j';j.noValidate=true;j.innerHTML=`<label for="code">Got a code?</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-e"><button class="t" >Join</button>`;$('#joinbox').append(j);const e=document.createElement('p');e.className='err';e.id='code-e';j.after(e);j.onsubmit=e=>{e.preventDefault();join($('#code').value.trim().toUpperCase())};if(/^[A-Z]{4}$/.test(h))$('#code').value=h}
- document.body.classList.remove('form-on');$('#set').open=/^[A-Z]{4}$/.test(h);
+<div class="r" style="margin-top:14px"><button class="b">Start the map</button><button type="button" class="t" id="eg">See an example</button></div><p class="on" id="on"></p></form></div>`,focus);dress();joinForm(h);
+ if(!up)svcReady.then(u=>{if(u&&view==='start'){joinForm(h);dress()}});
+ document.body.classList.remove('form-on');$('#set').open=CLAUDE&&isCode(h);
  $('#eg2').onclick=()=>$('#eg').click();$('#open').onclick=()=>{document.body.classList.add('form-on');ink();$('#aud').focus()};
  $('#aud').onblur=()=>{const v=$('#aud').value;$('#aud-e').textContent=/\b(everyone|everybody|general public|the public|all (people|users|customers)|anyone)\b/i.test(v)?'That’s a big crowd. Can you narrow it down? You can still carry on.':''};
  $('#f').onsubmit=async e=>{e.preventDefault();const a=$('#aud'),d=$('#doing');
@@ -417,13 +464,15 @@ function start(focus){view='start';me=null;const h=(location.hash||'').slice(1).
   for(const i of[a,d])i.setAttribute('aria-invalid',!i.value.trim());if(!a.value.trim())return a.focus();if(!d.value.trim())return d.focus();
   await create({audience:a.value.trim(),doing:d.value.trim(),view:'invite'})};
  $('#eg').onclick=()=>create(EG.meta,EG)}
+function joinForm(h){if($('#j')||!(CLAUDE||up))return;const j=document.createElement('form');j.id='j';j.noValidate=true;j.innerHTML=`<label for="code">Got a code?</label><input id="code" maxlength="${LEN}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-e"><button class="t" >Join</button>`;$('#joinbox').append(j);const e=document.createElement('p');e.className='err';e.id='code-e';j.after(e);j.onsubmit=e=>{e.preventDefault();join($('#code').value.trim().toUpperCase())};if(isCode(h)){$('#code').value=h;$('#set').open=true}}
 function tidy(){$('#j')?.remove();$('#code-e')?.remove()}
 
 async function create(m,eg){const b=$('#f .b');b.textContent='Starting…';
  if(CLAUDE&&!eg)await wait(dbReady,5000);
- const A='BCDFGHJKLMNPQRSTVWXZ';const code=[0,0,0,0].map(()=>A[Math.floor(Math.random()*A.length)]).join('');
- tidy();me={code,role:'host',pid:uid(),db:!!(DB&&!eg)};ls.set('emb-me',me);fu=null;warnedEmpty={};
- store=new Store(code,me.db?DB:null,changed);store.ready=true;
+ let on=null;if(!eg&&SVC&&await wait(svcReady,5000)){on=await wait(fetch(SVC+'/maps',{method:'POST'}).then(r=>r.ok?r.json():null,()=>null),8000);if(!on)toast('We can’t get online, so this map will stay on this device and people can’t join it.')}
+ const A='BCDFGHJKLMNPQRSTVWXZ';const code=on?on.code:[0,0,0,0].map(()=>A[Math.floor(Math.random()*A.length)]).join('');
+ tidy();me={code,role:'host',pid:uid(),db:!!(on||DB&&!eg),...(on?{key:on.key,live:true}:{})};ls.set('emb-me',me);fu=null;warnedEmpty={};
+ store=new Store(code,on?new Live(me):me.db?DB:null,changed);store.ready=true;
  store.put('meta',{type:'meta',at:Date.now(),step:0,...m,...(!eg&&HEAVY.test(m.audience+' '+m.doing)?{calm:true,auto:true}:{})});
  if(eg){eg.dos.forEach(([k,t,n,w],i)=>{const x=eg.notes[n];store.put('d'+i,{type:'do',kind:k,text:t,who:w,note:'n'+n,nt:x[1],hunch:!x[2],by:'',at:i})});eg.notes.forEach(([s,t,k],i)=>store.put('n'+i,{type:'note',step:s,text:t,sure:k,by:'',at:i}));eg.ideas.forEach((t,i)=>store.put('i'+i,{type:'idea',text:t,at:i}))}
  route()}
@@ -431,25 +480,25 @@ const EG={meta:{audience:'Adults who can’t swim',doing:'Find swimming lessons'
 
 
 async function join(code){const er=t=>{const e=$('#code-e');if(e)e.textContent=t};
- if(!/^[A-Z]{4}$/.test(code)){er('Enter the 4 letters on their screen');$('#code').focus();return}
- er('Looking for the map…');const db=await wait(dbReady,8000);if(!db)return er('You need to be signed in to join a map here.');
- let done=false;const s=new Store(code,db,old=>{if(done)return changed(old);if(s.items.get('meta')){done=true;clearTimeout(t);store=s;joinName(code)}else if(s.ready){done=true;clearTimeout(t);s.off();er('We can’t find that map. Check the code and try again.')}});
+ if(!isCode(code)){er(`Enter the ${LEN} letters on their screen`);$('#code').focus();return}
+ er('Looking for the map…');const who={code,role:'guest',pid:uid(),db:true,...(SVC?{key:hexKey(),live:true}:{})},db=SVC?new Live(who):await wait(dbReady,8000);if(!db)return er('You need to be signed in to join a map here.');
+ let done=false;const s=new Store(code,db,old=>{if(done)return changed(old);if(s.items.get('meta')){done=true;clearTimeout(t);store=s;joinName(who)}else if(s.ready){done=true;clearTimeout(t);s.off();er({slow_down:'Too many tries. Wait 10 minutes, then try again.',full:'This session is full.'}[db.state]||'We can’t find that map. Check the code and try again.')}});
  const t=setTimeout(()=>{if(!done){done=true;s.off();er('We can’t reach the map. Check your connection and try again.')}},10000)}
 
-function joinName(code){tidy();$('#set').open=false;view='name';me={code,role:'guest',pid:uid(),db:true};
+function joinName(who){tidy();$('#set').open=false;view='name';me=who;if(me.live)history.replaceState(null,'',location.pathname+location.search);
  show(`<div class="col">${H1('Who’s joining?')}<p class="lede">Everyone in the session will see your name, your job and your notes.</p><form id="f" class="yel" novalidate><label for="nm">Your first name</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="given-name" aria-describedby="nm-e"><p class="err" id="nm-e"></p><label for="jb" style="display:block;margin-top:14px">Your job (optional)</label><input class="big" type="text" id="jb" maxlength="50" autocomplete="organization-title"><div style="margin-top:14px"><button class="b">Join</button></div></form></div>`);dress();
- $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter your first name';return n.focus()}
+ $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter your first name';return n.focus()}if(!meta()){quit();return toast('The person leading has ended this session.')}
   store.put(me.pid,{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim()});ls.set('emb-me',me);view=null;route()}}
 
 function invite(){view='invite';const s=!!store.db,url=location.href.split('#')[0]+'#'+me.code;
  if(!host()){show(`<div class="col">${H1('You’re in')}<p class="lede">We’re making a map for ${esc(low(meta().audience))}. The first question will appear here when everyone’s ready.</p></div>`);dress();return}
- $('#set').open=false;show(`<div class="col">${H1(s?'Bring everyone in':'Who’s in the room?','m')}${s?`<p class="lede">Ask people to open this tool, choose “Settings” at the bottom and type in this code. They can add notes from their own screen.</p><div class="h code"><span aria-hidden="true">${me.code}</span><p aria-label="Code: ${me.code.split('').join(' ')}" role="img" style="position:relative;z-index:1;mix-blend-mode:multiply">${me.code}</p></div>`:`<p class="lede">Add names and the tool will take turns asking people. You’ll type the notes for everyone.</p>`}
-<div class="r"><button type="button" class="b" id="go">Ask the first question</button><button type="button" class="t" data-g="lead">How to lead a session</button>${s&&!CLAUDE?'<button type="button" class="t" id="cp">Copy the link</button>':''}</div>
+ $('#set').open=false;show(`<div class="col">${H1(s?'Bring everyone in':'Who’s in the room?','m')}${s?`<p class="lede">${me.live?'Send people the link so they can add notes from their own screen. Or ask them to open this page, choose “Settings” at the bottom and type in this code.':'Ask people to open this tool, choose “Settings” at the bottom and type in this code. They can add notes from their own screen.'}</p><div class="h code${LEN>4?' six':''}"><span aria-hidden="true">${me.code}</span><p aria-label="Code: ${me.code.split('').join(' ')}" role="img" style="position:relative;z-index:1;mix-blend-mode:multiply">${me.code}</p></div>`:`<p class="lede">Add names and the tool will take turns asking people. You’ll type the notes for everyone.</p>`}
+<div class="r"><button type="button" class="b" id="go">Ask the first question</button>${me.live?'<button type="button" class="t" id="cp">Copy the link</button>':''}<button type="button" class="t" data-g="lead">How to lead a session</button></div>
 <h2 class="vh">Who’s here</h2><ul class="ppl" id="ppl" style="width:min(100%,46rem)"></ul>
 <form id="f" class="yel" novalidate><div class="addp"><div><label for="nm">${s?'Someone without a screen':'First name'}</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="off" aria-describedby="nm-e"></div><div><label for="jb">Their job (optional)</label><input class="big" type="text" id="jb" maxlength="50" autocomplete="off"></div><button class="t">Add</button></div><p class="err" id="nm-e"></p></form>
 <fieldset class="opt" id="opt"></fieldset></div>`);opts();
  $('#go').onclick=()=>{setMeta({view:'step'});view='going';nextQ(true);route()};
- if($('#cp'))$('#cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast('Copy didn’t work. Share the code instead.'));
+ if($('#cp'))$('#cp').onclick=()=>copy(url,'Link copied. Anyone who has it can join.','Copy didn’t work. Share the code instead.');
  $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter a first name';return n.focus()}$('#nm-e').textContent='';
   store.put(uid(),{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim(),room:true});n.value=$('#jb').value='';n.focus();paint();say('Added')};paint()}
 
@@ -633,23 +682,35 @@ async function pdf(){const c=await poster(),d=new window.jspdf.jsPDF({orientatio
  const q=m.close||{};if(q.a)sec('What surprised us',()=>line(q.a));if(q.b)sec('What to do first',()=>line(q.b));return d.output('blob')}
 
 /* ---------- Routing ---------- */
-function route(){const m=meta();if(!m)return start();if(m.view!=='step'&&m.view!=='plan')peek=false;const v=peek?'peek':m.view;if(v!==view){if(v==='invite')invite();else if(v==='step')stepView();else if(v==='plan')planView();else boxView(v==='peek')}else paint();dress()}
+function route(){const m=meta();if(!m)return start();keepMap();if(m.view!=='step'&&m.view!=='plan')peek=false;const v=peek?'peek':m.view;if(v!==view){if(v==='invite')invite();else if(v==='step')stepView();else if(v==='plan')planView();else boxView(v==='peek')}else paint();dress()}
 function changed(old){if(!me)return;const m=meta();if(view==='name')return;
- if(!m){if(store.ready&&old.get('meta')){quit();toast('The person leading has ended this session.')}return}
+ if(!m){if(store.ready&&old.get('meta')){if(host())dropMap(me.code);quit();toast('The person leading has ended this session.')}return}
  const isNew=[...store.items].filter(([id,v])=>v&&!old.has(id));
  for(const[id,v]of isNew)if(v.type==='note'&&old.size){fresh.add(id);if(host()&&view==='step'&&v.step===step().id&&v.by!==me.pid){const f=ponder({id,...v});if(f)fu=f}}
  const om=old.get('meta');if(om&&!host()&&m.view===view){if(om.step!==m.step)fu=null;const q=m.qs?.[step().id];if(view==='step'&&q&&q.text!==om.qs?.[STEPS[om.step].id]?.text)say('New question. '+q.text)}
  const ppl=isNew.filter(([,v])=>v.type==='person');if(host()&&ppl.length&&old.size)say(ppl.map(([,v])=>v.name).join(', ')+' joined');
  const ed=document.activeElement&&document.activeElement.dataset?.edit;route();if(ed&&!dlg.open)$(`[data-edit="${ed}"]`)?.focus()}
 function quit(){peek=false;store&&store.off();store=null;me=null;fu=null;ls.del('emb-me');if(dlg.open)dlg.close();start()}
-$('#leave').onclick=()=>{const h=host();dlg.setAttribute('aria-labelledby','dh');
+$('#leave').onclick=()=>{const h=host();if(h&&me.live)return leaveLive();dlg.setAttribute('aria-labelledby','dh');
  dlg.innerHTML=`<div style="display:grid;gap:20px"><h2 id="dh" style="margin:0">${h?'Delete this map and start again?':'Leave this session?'}</h2><p>${h?`This deletes every note${store.db?' for everyone in the session':''}. You can’t undo it, so save a copy first if you need one.`:'Your notes will stay on the map.'}</p><div class="r"><button type="button" class="t" id="no">${h?'Keep the map':'Stay'}</button><button type="button" class="b" id="yes">${h?'Delete and start again':'Leave'}</button></div></div>`;
  dlg.oncancel=null;dlg.showModal();$('#no').onclick=()=>{dlg.close();$('#leave').focus()};
  $('#yes').onclick=async()=>{if(h){const s=store;$('#yes').textContent='Deleting…';if(s.db){s.off();const ids=[...s.items.keys()].filter(i=>i!=='meta').concat('meta');await Promise.all(ids.map(i=>s.col.doc(i).delete().catch(()=>{})))}else ls.del(s.key)}quit()}};
-async function boot(h){const s=ls.get('emb-me');
- if(s&&s.code){main.innerHTML='<div class="col"><p>Opening your map…</p></div>';
-  if(s.db){const db=await wait(dbReady,8000);if(db){me=s;let ok=false;store=new Store(s.code,db,old=>{if(!ok){if(meta()){ok=true;route()}else if(store.ready){ok=true;quit()}}else changed(old)});setTimeout(()=>{if(!ok){ok=true;store.off();store=null;me=null;start();toast('We can’t reach your map. Refresh the page to try again.')}},10000)}else start()}
-  else{me=s;store=new Store(s.code,null,changed);meta()?route():quit()}}
+function leaveLive(){dlg.setAttribute('aria-labelledby','dh');dlg.oncancel=null;
+ dlg.innerHTML=`<div style="display:grid;gap:20px"><h2 id="dh" style="margin:0">Start a new map?</h2><p>This map will stay online until 30 days after the last change. You’ll find it in “Settings” on the start page of this device.</p><p>To open it on another device, copy your private link first. Anyone who has that link can change or delete the map.</p><div class="r"><button type="button" class="b" id="yes">Start a new map</button><button type="button" class="t" id="no">Stay here</button></div><div class="r"><button type="button" class="t" id="pl">Copy my private link</button><button type="button" class="t" id="dm">Delete this map</button></div><p class="err" id="dm-e" role="status"></p></div>`;
+ dlg.showModal();$('#yes').focus();$('#no').onclick=()=>{dlg.close();$('#leave').focus()};$('#yes').onclick=()=>{if(store.db.out.size)return $('#dm-e').textContent='Some notes haven’t sent yet. Check your connection and try again.';keepMap();quit()};
+ $('#pl').onclick=()=>{const e=$('#dm-e'),no=()=>e.textContent='Copy didn’t work. Try again.';try{navigator.clipboard.writeText(myLink()).then(()=>e.textContent='Private link copied',no)}catch(x){no()}};
+ $('#dm').onclick=async()=>{const b=$('#dm'),e=$('#dm-e');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yes, delete every note';e.textContent='This deletes the map for everyone. You can’t undo it.';return}
+  b.textContent='Deleting…';try{await store.db.end();dropMap(me.code);quit();toast('Map deleted')}catch(x){b.textContent='Yes, delete every note';e.textContent='We couldn’t delete it. Check your connection and try again.'}}}
+
+async function resume(s){tidy();$('#set').open=false;main.innerHTML='<div class="col"><p>Opening your map…</p></div>';
+ if(!s.db){me=s;store=new Store(s.code,null,changed);return meta()?route():quit()}
+ const db=s.live?new Live(s):await wait(dbReady,8000);if(!db)return start();
+ me=s;view=null;let ok=false;store=new Store(s.code,db,old=>{if(ok)return changed(old);if(meta()){ok=true;ls.set('emb-me',me);route()}else if(store.ready){ok=true;const l=s.live;if(l)dropMap(s.code);quit();if(l)toast('That map has been deleted.')}});
+ setTimeout(()=>{if(!ok){ok=true;store.off();store=null;me=null;start();toast('We can’t reach your map. Refresh the page to try again.')}},10000)}
+async function boot(h){const s=ls.get('emb-me'),hash=(location.hash||'').slice(1),own=hash.match(/^map=([A-Z]{6})\.([0-9a-f]{32})$/),c=hash.toUpperCase();
+ if(SVC&&own){history.replaceState(null,'',location.pathname+location.search);const k=mine().find(m=>m.code===own[1]);await resume({code:own[1],key:own[2],pid:k?k.pid:uid(),role:'host',db:true,live:true})}
+ else if(SVC&&isCode(c)&&!(s&&s.code===c)){start(false);if(await wait(svcReady,8000)){joinForm(c);await join(c)}else toast('We can’t reach the map. Check your connection and refresh the page.')}
+ else if(s&&s.code)await resume(s);
  else start(false);
  for(const[k,v]of Object.entries((h&&h.f)||{})){const e=document.getElementById(k);if(e&&!e.value)e.value=v}}
 const hot=window.claude&&window.claude.hot;
