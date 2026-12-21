@@ -170,6 +170,8 @@ html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
 #gap{grid-column:1/-1;margin-top:-22px;font-weight:600}#gap[hidden]{display:none}
 
 #pw{position:absolute;right:var(--g);top:8px;z-index:3;pointer-events:auto;font-size:1.2rem;font-weight:600;text-decoration-thickness:2px;min-height:44px}#pw[hidden]{display:none}
+
+#carry li,#mine li{display:flex;align-items:center;gap:10px}.sw{display:flex;flex:none}.sw i{width:14px;height:14px;border-radius:50%;margin-right:-4px;mix-blend-mode:multiply;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
 </style>
 </head>
 <body>
@@ -275,7 +277,7 @@ addEventListener('beforeunload',e=>{if(store&&store.db instanceof Live&&store.db
 
 /* Maps you lead, so you can open them again on this device */
 const mine=()=>(ls.get('emb-maps')||[]).filter(m=>Date.now()-m.at<30*864e5);
-const keepMap=()=>{const m=meta();if(m&&host()&&me.live)ls.set('emb-maps',[{code:me.code,key:me.key,pid:me.pid,name:m.audience,at:Date.now()},...mine().filter(x=>x.code!==me.code)].slice(0,20))};
+const keepMap=()=>{const m=meta();if(m&&host()&&me.live)ls.set('emb-maps',[{code:me.code,key:me.key,pid:me.pid,name:m.audience,ink:m.ink||0,at:Date.now()},...mine().filter(x=>x.code!==me.code)].slice(0,20))};
 const dropMap=c=>ls.set('emb-maps',mine().filter(x=>x.code!==c));
 const myLink=()=>location.href.split('#')[0]+`#map=${me.code}.${me.key}`;
 const copy=(t,ok,no)=>{try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast(no))}catch(e){toast(no)}};
@@ -283,7 +285,7 @@ const LINK=()=>host()&&me.live?'<div class="pl"><button type="button" class="t" 
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ml],[data-map]');if(!b)return;
  if(b.dataset.map){const m=mine().find(y=>y.code===b.dataset.map);if(m)resume({code:m.code,key:m.key,pid:m.pid,role:'host',db:true,live:true})}
  else copy(myLink(),'Private link copied. Keep it somewhere safe.','Copy didn’t work. Try again.')});
-function paintMine(){const b=$('#mine'),l=!me&&up?mine():[],btn=m=>`<li><button type="button" class="t" data-map="${m.code}">${esc(cap(m.name))}</button></li>`,c=$('#carry');
+function paintMine(){const b=$('#mine'),l=!me&&up?mine():[],btn=m=>`<li><span class="sw" aria-hidden="true">${PALS[m.ink||0].map(c=>`<i style="background:${c}"></i>`).join('')}</span><button type="button" class="t" data-map="${m.code}">${esc(cap(m.name))}</button></li>`,c=$('#carry');
  if(c){c.hidden=!l.length;c.innerHTML=l.length?`<h2>Carry on with</h2><ul>${l.slice(0,3).map(btn).join('')}</ul>`:''}
  b.innerHTML=me?(view==='invite'||view==='box'?'':LINK()):l.length>3?`<h2>All your maps</h2><ul>${l.map(btn).join('')}</ul>`:''}
 
@@ -394,7 +396,15 @@ Reply with JSON only: {"ask": string or null, "kind": "fix" | "jargon" | "vague"
 const DRAW=['feelings','actions','pains','goal','needs','influences'],sheet=$('#shoe'),cv=document.createElement('canvas'),cx0=cv.getContext('2d'),cx=cx0,bg=document.createElement('canvas'),bx=bg.getContext('2d',{alpha:false});sheet.append(cv);bg.id='bg';bg.setAttribute('aria-hidden','true');document.body.prepend(bg);
 /* the inks each part needs, in the order they go down, and the spot a note lands on */
 const INKS={goal:'ypb',needs:'yb',actions:'pb',feelings:'pb',influences:'l',pains:'pb'},SPOT={goal:[640,815],needs:[620,740],actions:[640,500],feelings:[500,210],influences:[560,300],pains:[210,420]};
-const TINT={y:'#ffe100',p:'#ff3f7f',b:'#0b3cff'},DRIFT={y:[-1,.5],p:[1,.6],b:[-.55,-.7],l:[.2,-1]},LAG={y:0,p:.16,b:.32,l:0},pic={};
+/* Each map gets its own set of 3 inks: light, middle and dark. The first set is the tool's own, for the start page and the example.
+   The set is saved with the map, so it stays the same when you come back and everyone in the session sees the same shoe. */
+const PALS=[['#ffe100','#ff3f7f','#0b3cff'],['#ffd23f','#ff6b1a','#1f5c3a'],['#ffe100','#00b3a4','#2b2d8f'],['#ffb000','#4fa3ff','#1d2b6b'],['#ff8fb1','#7bd650','#1e4d2b'],
+ ['#9ff0c8','#a78bfa','#3a1c71'],['#ffd23f','#e63946','#1d3557'],['#ff9ec7','#ffcc00','#7a1fa2'],['#ffe7a3','#3d5afe','#1a1a2e'],['#ffe100','#d63aff','#0f5132']];
+const inkNo=()=>{const m=store&&meta();return m&&PALS[m.ink]?m.ink:0},inks=n=>{const p=PALS[n==null?inkNo():n];return{y:p[0],p:p[1],b:p[2]}};
+const pickInk=()=>{const used=ls.get('emb-inks')||[],free=PALS.map((_,i)=>i).filter(i=>i&&!used.slice(0,5).includes(i)),i=free[Math.floor(Math.random()*free.length)];ls.set('emb-inks',[i,...used].slice(0,8));return i};
+const tinted={};function plate(k,q,n=inkNo()){const i=pic[k+q];if(q==='l'||!n||!(i&&i.complete&&i.naturalWidth))return i;const id=k+q+n;if(tinted[id])return tinted[id];
+ const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle=inks(n)[q];x.fillRect(0,0,c.width,c.height);return tinted[id]=c}
+const TINT=new Proxy({},{get:(_,c)=>inks()[c]}),DRIFT={y:[-1,.5],p:[1,.6],b:[-.55,-.7],l:[.2,-1]},LAG={y:0,p:.16,b:.32,l:0},pic={};
 const fetchPic=(k,src)=>{const i=new Image();i.onload=()=>go();i.onerror=()=>{if(!i.dataset.again){i.dataset.again=1;setTimeout(()=>i.src=src+'?again',1200)}};i.src=src;pic[k]=i};
 fetchPic('base','img/base.webp');DRAW.forEach(k=>{fetchPic(k+'k',`img/${k}-key.webp`);[...INKS[k]].forEach(q=>fetchPic(k+q,q==='l'?'img/influences.webp':`img/${k}-${q}.webp`))});
 let pref=ls.get('emb-motion');if(typeof pref!=='boolean')pref=!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -442,7 +452,7 @@ function walkSoon(ms=5000){clearTimeout(walkT);walkT=setTimeout(()=>{
 function setOff(){const W=cv.clientWidth,D=cv.width/W,k=cam.k,L=cam.x+118*k,w=1100*k,out=W-L+20,back=L+w+20,n=Math.max(4,Math.min(9,Math.round((STEPS_ALL-4)*out/(out+back))+2));
  /* print both shoes once, then move the print: much lighter than drawing every ink each time */
  const s=document.createElement('canvas');s.width=Math.ceil(1280*k*D);s.height=Math.ceil(900*k*D);const c=s.getContext('2d');c.scale(k*D,k*D);c.drawImage(pic.base,0,0,1280,900);
- for(const p of DRAW)for(const q of INKS[p]){c.globalCompositeOperation=q==='l'?'source-over':'multiply';c.drawImage(pic[p+q],0,0,1280,900)}
+ for(const p of DRAW)for(const q of INKS[p]){c.globalCompositeOperation=q==='l'?'source-over':'multiply';c.drawImage(plate(p,q),0,0,1280,900)}
  aim={x:0,y:0};walk={t:0,s,out,back,n,m:STEPS_ALL-n,L,W,hit:0};go()}
 function stopWalk(){if(!walk)return;if(move&&cam&&walk.x>-walk.back*.5)cam.x+=walk.x;walk=null;cv.style.opacity='';go()}
 /* where a foot is. Feet land on evenly spaced prints, and take turns */
@@ -460,7 +470,7 @@ function drawWalk(dt,D){const k=cam.k,q=walk;q.t+=dt/STEP;const first=q.t<q.n,t=
 const paintPause=()=>{const b=$('#pw');b.hidden=view!=='start'||!move;b.textContent=walkOn?'Pause the shoes':'Walk the shoes'};
 $('#pw').onclick=()=>{walkOn=!walkOn;ls.set('emb-walk',walkOn);paintPause();if(walkOn)walkSoon(300);else{clearTimeout(walkT);stopWalk()}};
 function pool(a,b,r,cx=cx0){cx.beginPath();for(let i=0;i<=72;i++){const g=i/72*Math.PI*2,q=r*(1+.1*Math.sin(3*g+clock*4)+.07*Math.sin(5*g-clock*5)+.04*Math.sin(9*g+clock*3));cx[i?'lineTo':'moveTo'](a+Math.cos(g)*q*1.15,b+Math.sin(g)*q)}cx.closePath()}
-function frame(now){const dt=Math.max(0,Math.min(.034,(now-last)/1000)),ok=i=>i.complete&&i.naturalWidth;last=now;clock+=dt;let busy=false;
+function frame(now){const dt=Math.max(0,Math.min(.034,(now-last)/1000)),ok=i=>!!i&&(i instanceof HTMLCanvasElement||i.complete&&i.naturalWidth);last=now;clock+=dt;let busy=false;
  const w=look();if(!cam||!move)cam=w;else for(const k in w){const d=w[k]-cam[k];cam[k]+=d*(1-Math.exp(-dt*5));if(Math.abs(d)>(k==='k'?.0005:.2))busy=true}
  later=later.filter(l=>{l.t-=dt;busy=true;if(l.t<=0){l.f();return false}return true});
  for(const a of['x','y']){const v='v'+a;reg[v]+=((aim[a]-reg[a])*130-reg[v]*9)*dt;reg[a]+=reg[v]*dt;if(Math.abs(reg[v])>.4||Math.abs(aim[a]-reg[a])>.15)busy=true}
@@ -476,7 +486,7 @@ function frame(now){const dt=Math.max(0,Math.min(.034,(now-last)/1000)),ok=i=>i.
  const asked=view==='step'&&meta()?step().id:'';
  for(const k of DRAW){const s=wet[k],i=pic[k+'k'];if((!s||s.t<.9)&&ok(i)){cx.globalAlpha=(asked===k?1:.75)*(s?1-Math.max(0,s.t)/.9:1);cx.drawImage(i,0,0,1280,900)}}cx.globalAlpha=1;
  for(const k of DRAW){const s=wet[k];if(!s)continue;if(s.t<1.5){if(s.t>=0||DRAW.every(d=>[...INKS[d]].every(q=>pic[d+q].complete)))s.t+=dt*(move?1:9);busy=true;if(s.t>=0&&!s.hit){s.hit=true;splash(k)}}const[a,b]=SPOT[k];if(s.e!=null&&s.e<1.5){s.e+=dt*(move?1:9);busy=true}
-  for(const q of INKS[k]){const first=q==='b'||q==='l',at=first?s.t:s.e;if(at==null)continue;const u=Math.max(0,Math.min(1,(at-(first&&s.e==null?0:LAG[q]))/1.05)),t=1-Math.pow(1-u,3),i=pic[k+q];if(!t||!ok(i))continue;cx.save();if(t<1){if(move){pool(a,b,t*(Math.max(a-100,1210-a)+90));cx.clip()}else cx.globalAlpha=t}
+  for(const q of INKS[k]){const first=q==='b'||q==='l',at=first?s.t:s.e;if(at==null)continue;const u=Math.max(0,Math.min(1,(at-(first&&s.e==null?0:LAG[q]))/1.05)),t=1-Math.pow(1-u,3),i=plate(k,q);if(!t||!ok(i))continue;cx.save();if(t<1){if(move){pool(a,b,t*(Math.max(a-100,1210-a)+90));cx.clip()}else cx.globalAlpha=t}
    if(q==='l'&&s.e==null)cx.globalAlpha*=.45;cx.globalCompositeOperation=q==='l'?'source-over':'multiply';cx.drawImage(i,DRIFT[q][0]*reg.x,DRIFT[q][1]*reg.y+DRIFT[q][0]*reg.x*.2,1280,900);cx.restore()}}
  }
  cx.globalCompositeOperation='multiply';dots=dots.filter(d=>d.r>.5);for(const d of dots){busy=true;d.vy+=1500*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.r*=1-dt*2.1;cx.fillStyle=d.c;cx.beginPath();cx.arc(d.x,d.y,d.r,0,7);cx.fill()}
@@ -548,7 +558,7 @@ async function create(m,eg){const b=$('#f .b');b.textContent='Starting…';
  const A='BCDFGHJKLMNPQRSTVWXZ';const code=on?on.code:[0,0,0,0].map(()=>A[Math.floor(Math.random()*A.length)]).join('');
  tidy();me={code,role:'host',pid:uid(),db:!!(on||DB&&!eg),...(on?{key:on.key,live:true}:{})};ls.set('emb-me',me);fu=null;warnedEmpty={};
  store=new Store(code,on?new Live(me):me.db?DB:null,changed);store.ready=true;
- store.put('meta',{type:'meta',at:Date.now(),step:0,...m,...(!eg&&HEAVY.test(m.audience+' '+m.doing)?{calm:true,auto:true}:{})});
+ store.put('meta',{type:'meta',at:Date.now(),step:0,...m,...(eg?{}:{ink:pickInk()}),...(!eg&&HEAVY.test(m.audience+' '+m.doing)?{calm:true,auto:true}:{})});
  if(eg){eg.dos.forEach(([k,t,n,w],i)=>{const x=eg.notes[n];store.put('d'+i,{type:'do',kind:k,text:t,who:w,note:'n'+n,nt:x[1],hunch:!x[2],by:'',at:i})});eg.notes.forEach(([s,t,k],i)=>store.put('n'+i,{type:'note',step:s,text:t,sure:k,by:'',at:i}));eg.ideas.forEach((t,i)=>store.put('i'+i,{type:'idea',text:t,at:i}))}
  route()}
 const EG={meta:{audience:'Adults who can’t swim',doing:'Find swimming lessons',view:'box',eg:true,checks:{n1:'Ask 5 adult beginners',n3:'Look at the website analytics'}},notes:[['goal','Get in the sea with their grandchildren this summer',true],['needs','Will I be the only beginner?',false],['needs','What do I wear and bring?',true],['actions','Search for lessons late at night',false],['actions','Rang once and hung up on hold',true],['feelings','Embarrassed that their grandchildren swim better than they do',true],['feelings','Dread the changing room more than the water',false],['influences','A partner who swims every week',true],['influences','A bad school lesson when they were 9',false],['pains','The timetable only says “Level 1”',true],['pains','Every photo shows children or athletes',false]],dos:[['change','“Level 1” on the timetable to “Never swum before”',9,'Sam'],['add','a photo of the kit you need to the beginners’ page',2,'Priya'],['check','if people worry about being the only beginner',1,'Jo']],ideas:['Film the walk from the front door to the pool','Run an adults-only beginner session']};
@@ -739,8 +749,8 @@ async function poster(){const quiet=calm,INK=quiet?'#1d3f66':'#0b3cff',W=2480,H=
  const ty=100+f*.62,th=ty+(L.length-1)*f*.86+f*.2;x.letterSpacing='0px';x.font=`700 56px ${F}`;x.fillStyle=INK;
  const who=all('person').map(p=>p.name),sub=wrap(`They’re trying to ${low(m.doing)}`,W-P*2);sub.forEach((l,i)=>x.fillText(l,P,th+60+i*54));const sy=th+60+sub.length*54;if(quiet){ny=Math.min(ny,sy+40+bh);nh=H-dh-ny}
  /* shoe */
- const av=ny-bh-sy+30,k=Math.min((W-120)/1080,av/800),w=1280*k,ox=(W-1030*k)/2-118*k,oy=ny-bh-18-845*k,sure=q=>notes(q).some(n=>n.sure),im=q=>Object.assign(new Image(),{src:`img/${q}${!printed(q)?'-key':sure(q)||q==='influences'?'':'-b'}.webp`});
- if(!quiet)for(const q of DRAW){const i=im(q);x.globalAlpha=q==='influences'&&printed(q)&&!sure(q)?.45:1;try{await i.decode()}catch(e){}if(!i.naturalWidth)continue;x.globalCompositeOperation=q==='influences'||!printed(q)?'source-over':'multiply';x.drawImage(i,ox,oy,w,900*k)}x.globalAlpha=1;
+ const av=ny-bh-sy+30,k=Math.min((W-120)/1080,av/800),w=1280*k,ox=(W-1030*k)/2-118*k,oy=ny-bh-18-845*k,sure=q=>notes(q).some(n=>n.sure),layers=q=>!printed(q)?[[pic[q+'k'],'source-over']]:q==='influences'?[[pic[q+'l'],'source-over']]:[...(sure(q)?INKS[q]:'b')].map(c=>[plate(q,c),'multiply']);
+ if(!quiet){await Promise.all(Object.values(pic).map(i=>i.decode().catch(()=>{})));for(const q of DRAW)for(const[i,how]of layers(q)){if(!i||!(i.width||i.naturalWidth))continue;x.globalAlpha=q==='influences'&&printed(q)&&!sure(q)?.45:1;x.globalCompositeOperation=how;x.drawImage(i,ox,oy,w,900*k)}}x.globalAlpha=1;
  x.globalCompositeOperation='multiply';x.font=`${quiet?900:400} ${f}px ${K}`;x.letterSpacing=-f*(quiet?.03:.01)+'px';
  for(const[col,dx,dy]of quiet?[[INK,0,0]]:[['#ff3f7f',f*.045,f*.032],['#0b3cff',0,0]]){x.fillStyle=col;L.forEach((l,i)=>x.fillText(l,P-f*.03+dx,ty+i*f*.86+dy))}
  x.letterSpacing='0px';x.globalCompositeOperation='source-over';
