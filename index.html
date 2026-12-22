@@ -174,8 +174,7 @@ html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
 #carry li,#mine li{display:flex;align-items:center;gap:10px}.sw{display:flex;flex:none}.sw i{width:14px;height:14px;border-radius:50%;margin-right:-4px;mix-blend-mode:multiply;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
 
 .src{width:100%;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px;margin:0;border:0}.src[hidden]{display:none}.src legend{font-weight:700;font-size:1.2rem;padding:0;margin-bottom:6px}
-.src label{position:relative;cursor:pointer}.src input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.src span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid currentColor;font-weight:700;font-size:1.2rem}
-.src input:checked+span{background:var(--blue);border-color:var(--blue);color:var(--paper)}.src input:focus-visible+span{outline:4px solid var(--blue);outline-offset:3px}
+.src{gap:0 24px}.src legend{margin-bottom:2px}.src label{font-size:1.2rem}
 #pw{background:var(--paper);padding-inline:10px;margin-right:-10px}
 header:has(#pw:not([hidden])){mix-blend-mode:normal}
 
@@ -200,6 +199,7 @@ header:has(#pw:not([hidden])){mix-blend-mode:normal}
 .own{display:grid;align-content:end;gap:4px}
 
 #svh:focus{outline:none}.sub-n+.n:not(.sub-n){margin-top:12px}
+.prog .num.on{margin:0;max-width:none}
 </style>
 </head>
 <body>
@@ -547,7 +547,7 @@ const H1=(t,c='',id='')=>`<div class="h ${size(t)} ${c}"><span aria-hidden="true
 function show(html,focus){main.innerHTML=html;const f=$('.h',main);if(f&&f.textContent)roll(f);if(focus!==false){const h=$('h1',main);if(h)h.focus({preventScroll:true});scrollTo(0,0)}}
 const DOT='<i class="dot" aria-hidden="true"></i>',TAG=s=>`<span class="tag ${s?'e':''}">${s?'Evidence':'Hunch'}</span>`;
 const SRCS={told:'Someone told us',research:'Research',data:'Data',saw:'We saw it'},srcOf=n=>n.sure&&SRCS[n.src]||'',know=n=>n.sure?'evidence'+([srcOf(n)&&low(srcOf(n)),refOf(n)].filter(Boolean).map((x,i)=>(i?', ':': ')+x).join('')):'hunch';
-const SRC=(p,v,on)=>`<fieldset class="src" id="${p}-f" ${on?'':'hidden'}><legend>Where did you see or hear this? (optional)</legend>${Object.entries(SRCS).map(([k,t])=>`<label><input type="radio" name="${p}" value="${k}" ${v===k?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>`;
+const SRC=(p,v,on)=>`<fieldset class="src two" id="${p}-f" ${on?'':'hidden'}><legend>Where did you see or hear this? (optional)</legend>${Object.entries(SRCS).map(([k,t])=>`<label><input type="radio" name="${p}" value="${k}" ${v===k?'checked':''}>${DOT}${t}</label>`).join('')}</fieldset>`;
 const SURE=(p,v)=>`<fieldset class="two"><legend class="vh">How do you know?</legend><label><input type="radio" name="${p}" value="0" ${v?'':'checked'}>${DOT}Hunch</label><label><input type="radio" name="${p}" value="1" ${v?'checked':''}>${DOT}Evidence</label></fieldset>`;
 /* where to find the evidence: a link, or a few words */
 const isUrl=t=>/^(https?:\/\/|www\.)\S+$/i.test(t),hostOf=t=>t.replace(/^https?:\/\//i,'').replace(/^www\./i,'').split(/[/?#]/)[0];

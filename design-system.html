@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design system: Empathy map builder, by Ash Curtis</title>
+<meta name="description" content="Colours, type, parts and words for the empathy map builder, with live examples.">
+<link rel="canonical" href="https://ashjcurtis.github.io/empathy-map-builder/design-system.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@600..900&family=Bagel+Fat+One&display=swap">
+<style>
+/* the tool's own styles, copied in when this page is built */
+
+:root{--paper:#f6f6f2;--blue:#0b3cff;--pink:#ff3f7f;--yel:#ffe100;--dark:#0a2a10;--f:"Bagel Fat One";--z:.86;--l:.84;--t:-.01em;--g:clamp(16px,3.2vw,60px);--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{font-size:max(100%,calc(.42vw + 10px));background:var(--paper);overflow-x:clip}
+body{margin:0;overflow-x:clip;color:var(--blue);font:700 1.375rem/1.12 "Darker Grotesque",Arial,sans-serif;position:relative;min-height:100dvh}
+h1,h2,p,ul,ol,fieldset{margin:0;padding:0;border:0}ul,ol{list-style:none}
+button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}h1:focus{outline:none}::selection{background:var(--pink);color:var(--paper)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stage{position:absolute;inset:0 0 auto;height:100dvh;overflow:hidden;z-index:0}
+.shoe,.shoe canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fly{position:fixed;left:0;top:0;z-index:8;background:var(--yel);color:var(--dark);font-weight:900;font-size:1.8rem;line-height:1;letter-spacing:-.03em;padding:10px 16px 14px;max-width:22rem;pointer-events:none}
+#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}.step .yel,.step .fly{background:#fffdf7}
+body{touch-action:pan-y pinch-zoom}
+header{position:relative;z-index:3;display:flex;justify-content:flex-start;gap:8px 32px;white-space:nowrap;padding:18px var(--g) 0;mix-blend-mode:multiply}
+.col{position:relative;z-index:2;width:47vw;min-height:calc(100dvh - 52px);padding:clamp(12px,3.4vh,44px) 0 var(--g) var(--g);display:flex;flex-direction:column;gap:16px}
+.h{display:grid;font-weight:900;letter-spacing:-.045em;line-height:.72;mix-blend-mode:multiply;font-size:calc(clamp(3.4rem,min(10.4vw,17.5dvh),15rem)*var(--z,1))}.h>*{grid-area:1/1;font:inherit;overflow-wrap:break-word;text-wrap:balance;padding-bottom:.12em}
+.h.m{font-size:calc(clamp(3rem,min(8vw,14dvh),11.5rem)*var(--z,1))}.h.s{font-size:calc(clamp(2.6rem,min(6.3vw,11dvh),9rem)*var(--z,1));line-height:.78}
+.h .w{display:inline-block;color:inherit;transform:none}
+.h h1{mix-blend-mode:multiply;position:relative;z-index:1}.h>span{color:var(--pink);transform:translate(.045em,.032em)}
+.t{min-height:44px;font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-align:left}
+@media(hover:hover){.t:hover{text-decoration-color:var(--pink);text-decoration-thickness:6px}}
+nav ol{display:grid;grid-template-columns:repeat(3,auto);gap:0 22px}nav button{min-height:44px;font-weight:700}nav [aria-current]{font-weight:900;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:6px;text-decoration-color:var(--pink)}
+
+.err{font-weight:800;margin-top:6px}.err:empty{display:none}
+header.end{justify-content:flex-end}.fin{position:relative;z-index:2;min-height:calc(100dvh - 52px);padding:0 var(--g)}.fin .h{margin-left:54%;padding-top:1.5vh;font-size:calc(clamp(3rem,10.3vw,15rem)*var(--z,1))}
+.fin .h.m{font-size:calc(clamp(2.8rem,6.6vw,10rem)*var(--z,1))}
+.map{position:relative;z-index:2;background:var(--yel);color:var(--dark);padding:34px var(--g) 60px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px clamp(20px,4vw,70px)}
+.map h2{font-weight:900;font-size:3.1rem;letter-spacing:-.04em;line-height:.8;padding-bottom:12px;border-bottom:5px solid;margin-bottom:8px}.map h2 small{font-size:1.375rem;letter-spacing:0;font-weight:700;margin-left:6px}.map .n{grid-template-columns:1.15rem 1fr;font-size:1.5rem;padding:5px 0}
+
+.k{display:block;width:1.1rem;height:1.1rem;align-self:start;margin-top:.2em;background:currentColor}.k.d{background:radial-gradient(circle,currentColor 1.75px,transparent 2.1px) 0 0/5.5px 5.5px}
+#who:empty{display:none}.fx .stage{position:fixed}
+.lede{max-width:27em}.sub{font-weight:600}.sm{font-size:1.25rem}
+.r{display:flex;flex-wrap:wrap;gap:2px 26px;align-items:center}.r.sp{justify-content:space-between}
+.yel{background:var(--yel);color:var(--dark);padding:14px 22px 18px;width:min(100%,46rem)}.yel :focus-visible{outline-color:var(--dark)}.yel .b:focus-visible{outline-color:var(--dark)}
+.big{display:block;width:100%;font-weight:900;font-size:clamp(1.9rem,3.7vw,4rem);letter-spacing:-.03em;line-height:1;border-bottom:5px solid var(--dark);padding:2px 0 8px;resize:none;field-sizing:content;background:none}.big::placeholder{color:var(--dark);opacity:.74;font-weight:700}.big:focus-visible{outline:none;box-shadow:0 5px 0 var(--dark)}textarea.big{font-size:clamp(1.7rem,2.9vw,3.2rem);min-height:1.35em;max-height:5em}
+.two{display:flex;flex-wrap:wrap;gap:0 24px}.two label{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-weight:800}.two input{width:1px;height:1px;position:absolute;opacity:0}.two label:has(:checked){text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}.two label:has(:focus-visible){outline:4px solid currentColor;outline-offset:2px}.two .k{margin:.1em 0 0;align-self:center}
+.b{background:var(--blue);color:var(--paper);font-weight:800;min-height:50px;padding:0 24px 5px}@media(hover:hover){.b:hover{background:var(--dark)}}
+.err{font-weight:800;margin-top:6px}.err:empty{display:none}
+.n{display:grid;grid-template-columns:1.15rem minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:5px 0;font-weight:800;overflow-wrap:anywhere}.n .m{font-weight:600}.n .t{min-height:30px;font-size:1.2rem;text-decoration-thickness:2px}.n.new{animation:pr .5s var(--e)}@keyframes pr{from{clip-path:inset(0 100% 0 0)}}
+.fu{background:var(--pink);color:#12003a;padding:12px 22px 14px;width:min(100%,46rem);animation:pr .45s var(--e)}.fu :focus-visible{outline-color:#12003a}.fu .q2{font-weight:900;font-size:clamp(1.9rem,2.7vw,3rem);letter-spacing:-.035em;line-height:.86;margin:2px 0 4px}.fu .t:hover{text-decoration-color:currentColor}
+nav .k{margin-top:0;display:inline-block;width:.75em;height:.75em;margin-right:6px}nav .no{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.h.code{pointer-events:none}.fin .h+p,.fin p{padding-top:8px}
+.code{font-size:clamp(6rem,14vw,22rem)!important}
+.ppl{background:var(--paper);position:relative}.ppl li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:4px solid var(--blue);padding:4px 0}.ppl b{font-weight:900;font-size:2.3rem;letter-spacing:-.03em;line-height:1}
+.addp{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 20px;align-items:end}.addp .big{font-size:1.8rem}
+.foot{margin-top:auto;padding-top:10px}
+.fin .r{margin:6px 0 0 54%}.fin p{margin-left:54%;max-width:20em}
+.map .n{grid-template-columns:1.15rem minmax(0,1fr) auto;font-size:1.5rem}
+.after{position:relative;z-index:2;background:var(--paper);padding:56px var(--g) 64px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px clamp(30px,6vw,110px);align-items:start}
+.after h2,.take h2,dialog h2{font-weight:900;font-size:clamp(2.8rem,4.6vw,5rem);letter-spacing:-.045em;line-height:.78;margin-bottom:14px}
+.box{width:100%;border:4px solid var(--blue);padding:8px 12px 11px;min-height:54px;font-weight:700;background:none;display:block}.box::placeholder{color:var(--blue);opacity:.8;font-weight:600}textarea.box{min-height:104px;resize:vertical;line-height:1.1}select.box{background:var(--paper);color:var(--blue)}
+.f{display:block;font-weight:800;margin:0 0 6px}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;align-items:center;border-top:4px solid var(--blue);padding:12px 0;font-weight:800;overflow-wrap:anywhere}
+.ideas li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:4px solid var(--blue);padding:6px 0;font-weight:800;overflow-wrap:anywhere}
+.take{position:relative;z-index:2;background:var(--blue);color:var(--paper);padding:56px var(--g) 60px}.take .b{background:var(--yel);color:var(--dark)}.take .b:hover{background:var(--paper)}.take :focus-visible{outline-color:var(--paper)}
+.start .col{width:calc(40vw + var(--g))}
+footer{position:relative;z-index:2;padding:10px var(--g) 18px;font-weight:600;font-size:1.2rem;pointer-events:none}.box-v footer{background:var(--blue);color:var(--paper)}
+.ft{display:flex;flex-wrap:wrap;gap:4px 32px}footer #mo{pointer-events:auto;min-height:28px;font-size:inherit;font-weight:600;text-decoration-thickness:2px}footer a{pointer-events:auto;padding:4px 0}.step footer,.start.fx footer{width:50vw}
+#toast{position:fixed;right:var(--g);bottom:24px;max-width:calc(100% - 32px);background:var(--dark);color:#fff;padding:8px 22px 12px;display:flex;gap:20px;align-items:center;min-height:54px;z-index:9;font-weight:800}#toast button{min-height:44px;text-decoration:underline;text-underline-offset:4px}#toast :focus-visible{outline-color:#fff}
+dialog{border:6px solid var(--blue);background:var(--paper);color:var(--blue);padding:28px;width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:rgb(255 63 127/.82)}
+#j{display:flex;gap:12px;align-items:baseline}#code{width:5.2em;border-bottom:4px solid var(--blue);font-weight:900;text-transform:uppercase;text-align:center;font-size:1.5rem;letter-spacing:.08em}#code:focus-visible{outline:none;box-shadow:0 4px 0 var(--blue)}#j{pointer-events:auto;width:max-content;font-size:1.375rem;font-weight:700}#code-e{margin:0 0 6px}body:has(#j) .col{min-height:0;padding-top:clamp(24px,5vh,64px);padding-bottom:8px}body:has(#j) .lede{max-width:22em}
+@media(max-width:860px){.stage,.fx .stage{position:absolute;height:40dvh}.col{width:auto;padding:calc(40dvh + 36px) var(--g) 20px;min-height:0;gap:12px}.h,.h.m,.h.s{font-size:calc(clamp(2.9rem,15vw,5.4rem)*var(--z,1))!important;line-height:.76}.h.s{font-size:calc(clamp(2.4rem,11.5vw,4.4rem)*var(--z,1))!important}.h.code{font-size:37vw!important}.ask .stage{height:27dvh}.ask .col{padding-top:calc(27dvh + 24px)}.start .col{width:auto}header{position:absolute;right:0;top:0}.yel,.fu{margin:0 calc(var(--g)*-1);width:auto;padding-inline:var(--g)}.fin{min-height:0;padding-bottom:22px}.fin .h,.fin .r,.fin p{margin-left:0}.fin .h{padding-top:calc(40dvh + 36px)}.map,.after,.chk{grid-template-columns:minmax(0,1fr)}header{font-size:1.06rem;padding-top:12px;justify-content:flex-end;gap:0 16px;flex-wrap:wrap}nav ol{gap:0 14px}.step footer,.start.fx footer{width:auto}.addp{grid-template-columns:1fr 1fr}#toast{left:16px;right:16px;bottom:16px}}
+@media(max-width:860px){body:has(#j) .col{min-height:0;padding-top:calc(40dvh + 36px)}}
+.still *{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+:root .h,:root .map h2,:root .after h2,:root .take h2,:root dialog h2,:root .fly{font-family:var(--f),"Darker Grotesque",Arial,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:var(--t)}
+:root .h,:root .h.s{line-height:var(--l)}:root .h.code>*{text-wrap:nowrap}:root .h.code{line-height:1.1;font-size:clamp(4.4rem,10.5vw,17rem)!important;white-space:nowrap}:root .map h2{font-size:2.3rem;line-height:1}:root .map h2 small{font-family:"Darker Grotesque",Arial,sans-serif}:root .after h2,:root .take h2,:root dialog h2{font-size:clamp(2.2rem,3vw,3.2rem);line-height:1.05}:root .fly{font-size:1.4rem}
+@media(max-width:860px){:root .h.code{font-size:23vw!important}}
+@media(min-width:861px){.fin .h{--z:.7}}
+
+/* the bar under each question stays in view, so the next step is never off the screen */
+.bar{margin:0 0 0 calc(var(--g)*-1);padding:10px 20px 10px var(--g);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+.bar.on{position:sticky;bottom:0;z-index:4;background:#fffdf7;border-top:5px solid var(--blue)}.bar{flex-wrap:nowrap}.bar .r{flex:none}.bar #cue{flex:1 1 0;text-align:right;text-wrap:balance}.bar .b{flex:none}.bar #cue:empty{visibility:hidden}.hl{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:center}.hl .t{font-weight:600}.step .col{padding-bottom:0}
+html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
+#hint{font-weight:600;max-width:34em}#hint b{font-weight:900}
+.t.in{min-height:0;display:inline;padding:0}
+.help{display:grid;gap:14px}.help h2{margin:0;outline:none}.help h3{margin:14px 0 0;font-size:1.7rem;font-weight:900;letter-spacing:-.02em}.help ul{list-style:disc;padding-left:1.1em;display:grid;gap:6px}.help p,.help li,.help dd{font-weight:600;line-height:1.2}.help dl{margin:0;display:grid;gap:2px}.help dt{font-weight:900}.help dd{margin:0 0 10px}
+.help .say{background:var(--yel);color:var(--dark);padding:16px 20px 18px;font-weight:700}.help .end{position:sticky;bottom:-28px;background:var(--paper);border-top:4px solid;margin:8px -28px -28px;padding:14px 28px}
+@media(max-width:860px){.bar{margin:0 calc(var(--g)*-1);padding:8px var(--g)}.bar{flex-wrap:wrap}.bar #cue{order:-1;flex:1 0 100%;text-align:left}.bar #cue:empty{display:none}html:has(.bar.on){scroll-padding-bottom:140px}.step #toast{bottom:132px}}
+@media(max-width:400px){html:has(.bar.on){scroll-padding-bottom:210px}}
+@media(max-width:860px){.bar{gap:4px 12px}.bar .r{gap:2px 18px}.bar .b{padding-inline:16px}}
+
+/* phones: the start page asks one thing at a time */
+.pick{display:none}
+@media(max-width:860px){
+.start:has(#eg2) .pick{display:grid;gap:12px;margin-top:8px}.pick .b{width:100%;min-height:60px;font-size:1.5rem;margin:0}.alt2{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 4px var(--blue)}
+.start:has(#eg2):not(.form-on) #f{display:none}
+.form-on .pick{display:none!important}.form-on #eg{display:none}
+.start:has(#eg2) .stage{height:36dvh}body.start:has(#eg2) .col{padding-top:calc(36dvh + 24px)}
+.form-on.start:has(#eg2) .stage{height:22dvh}body.form-on.start:has(#eg2) .col{padding-top:calc(22dvh + 20px)}}
+
+/* decisions */
+.kinds{gap:0 20px;margin-bottom:8px}.kinds .dot{width:1.1rem;height:1.1rem;border:3px solid;border-radius:50%;flex:none}.kinds :checked+.dot{background:currentColor;box-shadow:inset 0 0 0 3px var(--yel)}
+.lead{font-weight:800}.own .big{font-size:1.5rem;border-bottom-width:4px;width:14rem;max-width:100%}.own label{font-weight:700}
+.dos li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:4px solid var(--blue);padding:8px 0;overflow-wrap:anywhere}.dos b{font-weight:900}.dos .m{font-weight:600}.dos .because{display:block;font-weight:600;font-size:1.2rem;margin-top:2px}.after .wideb{grid-column:1/-1}.after .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 clamp(20px,4vw,70px)}
+.plan .col{padding-bottom:0}.plan #toast{bottom:104px}.plan .h.s{font-size:calc(clamp(2.4rem,min(4.6vw,9dvh),7rem)*var(--z,1))}
+/* set-up choices */
+.opt{width:min(100%,46rem);display:grid;gap:10px}.opt legend{font-weight:900;font-size:1.6rem;margin-bottom:6px}.opt label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-weight:600;cursor:pointer;line-height:1.15}.opt input{width:26px;height:26px;margin:0;accent-color:var(--blue)}.opt b{display:block;font-weight:800}.opt p{font-weight:800}
+/* calm version */
+.calm{--blue:#1d3f66;--pink:#dbe5ed;--yel:#edf1f4;--dark:#14283d;--f:"Darker Grotesque";--z:.62;--l:.95;--t:-.03em}
+.calm .stage{display:none}.calm .h,.calm h2,.calm .map h2,.calm .after h2,.calm .take h2{font-weight:900!important}.calm .h{mix-blend-mode:normal}.calm .h>span{display:none}
+.calm .col{width:min(100%,calc(50rem + var(--g)));padding-right:var(--g)}.calm footer{width:auto!important}.calm .fin{min-height:0;padding-bottom:36px}.calm .fin .h,.calm .fin .r,.calm .fin p{margin-left:0}.calm .fin p{max-width:34em}
+.calm nav [aria-current],.calm .t:hover{text-decoration-color:currentColor}.calm ::selection{color:var(--dark)}.calm dialog::backdrop,.calm~dialog::backdrop{background:rgb(20 40 61/.6)}.calm .fu{color:var(--dark)}.calm .yel,.calm.step .yel{background:#edf1f4}.calm .bar.on{background:#fff}
+@media(max-width:860px){.plan .stage{height:24dvh}.plan .col{padding-top:calc(24dvh + 20px)}.plan #toast{bottom:132px}.calm .col,.calm.ask .col,.calm.plan .col{padding-top:72px}.calm .fin .h{padding-top:64px}.own{width:100%}.own .big{width:100%}}
+.dos .t,.ideas .t,.ppl .t{flex:none}
+@media(max-width:860px){.kinds{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:0 18px}.kinds label{font-size:1.25rem}}
+
+/* settings: everything people only need now and then */
+.by a{font-weight:inherit;text-decoration-thickness:2px;text-underline-offset:4px}
+#set{pointer-events:auto;width:fit-content;max-width:100%;margin-top:4px}#set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;width:fit-content;font-weight:800;font-size:1.375rem;list-style:none}#set summary::-webkit-details-marker{display:none}
+#set summary::before{content:"";width:.5em;height:.5em;border:solid;border-width:0 4px 4px 0;transform:rotate(-45deg);margin:0 4px 0 2px}#set[open] summary::before{transform:rotate(45deg);margin-top:-.25em}
+@media(hover:hover){#set summary:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}}
+.set{display:grid;gap:6px;justify-items:start;border-top:4px solid;padding:10px 0 12px;margin-top:4px;font-size:1.375rem}#joinbox:empty{display:none}.set #mo,.set .t{min-height:44px;font-size:inherit;font-weight:800;text-decoration-thickness:3px}.set #keep{max-width:24em;font-size:1.2rem}
+
+/* your own maps, and the longer code */
+#mine:empty{display:none}#mine h2{font:inherit;font-weight:700;margin:0}#mine ul{list-style:none;margin:0;padding:0}#mine .t{overflow-wrap:anywhere}#mine p{max-width:24em;font-size:1.2rem;margin:0 0 4px}
+:root .h.code.six{font-size:clamp(3.4rem,7.4vw,12rem)!important}@media(max-width:860px){:root .h.code.six{font-size:15.5vw!important}}
+.on{font-size:1.2rem;font-weight:600;max-width:26em;margin-top:12px}.on:empty,#keep:empty{display:none}
+
+/* question screen: one thing at a time */
+.ft[hidden]{display:none}.prog{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap}.prog nav{margin-left:-6px}.prog ol{display:flex;gap:0}.prog #sh{font-weight:700}
+.prog button,.prog span[data-step]{display:grid;place-items:center;width:32px;min-height:32px;padding:0}.prog .k{margin:0;width:18px;height:18px}.prog [aria-current]{text-decoration:none;box-shadow:inset 0 -4px 0 var(--pink)}.calm .prog [aria-current]{box-shadow:inset 0 -4px 0 currentColor}
+#hey{font-weight:900;font-size:1.5rem}.two .no{background:none;box-shadow:inset 0 0 0 2px currentColor}
+#stuck summary{cursor:pointer;width:fit-content;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}#stuck summary::-webkit-details-marker{display:none}.help1{font-weight:600}
+.step #got .t{font-weight:600}.step #got .m{margin-left:6px}
+@media(max-width:860px){.prog #sh{font-size:1.2rem}}
+
+.prog #sh{line-height:32px;margin:0;padding:0}.more[hidden],#stuck[hidden],.help1[hidden]{display:none}
+.more summary{cursor:pointer;min-height:44px;width:fit-content;display:flex;align-items:center;gap:10px;font-weight:800;list-style:none}.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"";width:.45em;height:.45em;border:solid;border-width:0 4px 4px 0;transform:rotate(-45deg);margin:0 4px 0 2px;flex:none}.more[open] summary::before{transform:rotate(45deg);margin-top:-.25em}
+@media(hover:hover){.more summary:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}}
+.more .in{display:grid;gap:16px;padding:8px 0 16px;justify-items:start}.more .in.r{display:flex;gap:8px 28px}.more .in .yel{width:100%}
+.two-up{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));justify-items:stretch!important;max-width:60rem}
+.last{position:relative;z-index:2;padding:8px var(--g) 40px;display:grid;gap:4px}.last .more{border-top:4px solid var(--blue)}.last .more:last-child{border-bottom:4px solid var(--blue)}
+.key{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:700}.key .k{margin:0}.key .k+ .k{margin-left:20px}.key .k:last-of-type{margin-left:20px}
+.map .n .t,.dos .t,.ideas .t{font-weight:600}
+@media(min-width:861px){.bar.on{width:calc(min(100%,46rem) + var(--g));box-sizing:border-box}}
+.box-v footer{background:var(--paper);color:var(--blue)}
+.prog #sh{position:relative;top:-4px}.key{align-items:center}.key .k{position:relative;top:4px}
+:root .fin .r{margin-top:16px}
+@media(max-width:860px){.more .in .yel{width:auto;justify-self:stretch}}
+.prog button,.prog span[data-step]{grid-template:32px/32px;place-content:center}.prog .k{align-self:center;justify-self:center}
+@media(min-width:861px){.bar.on{max-width:none}}
+
+.back,#carry{width:min(100%,46rem);display:grid;gap:4px;justify-items:start}.back[hidden],#carry[hidden]{display:none}.back p{font-size:1.3rem;font-weight:600;max-width:34em}
+:root .back h2,:root #carry h2{font:inherit;font-weight:800;letter-spacing:0;line-height:1.2;margin:0}.last .back{padding-bottom:28px}
+#carry ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 24px}#carry .t{overflow-wrap:anywhere}
+
+.xb{position:sticky;top:12px;height:0;display:flex;justify-content:flex-end;z-index:2}.xb~* h2{padding-right:44px}
+.x{flex:none;width:48px;height:48px;margin:-14px -14px 0 0;padding:0;background:var(--paper);position:relative;cursor:pointer}.x::before,.x::after{content:"";position:absolute;left:12px;top:22px;width:24px;height:4px;background:currentColor;transform:rotate(45deg)}.x::after{transform:rotate(-45deg)}
+@media(hover:hover){.x:hover{background:var(--blue);color:var(--paper)}}
+
+.pl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}.pl p{font-size:1.2rem;font-weight:600}.sm{font-size:1.2rem;font-weight:600;margin-top:-12px}
+#gap{grid-column:1/-1;margin-top:-22px;font-weight:600}#gap[hidden]{display:none}
+
+#pw{position:absolute;right:var(--g);top:8px;z-index:3;pointer-events:auto;font-size:1.2rem;font-weight:600;text-decoration-thickness:2px;min-height:44px}#pw[hidden]{display:none}
+
+#carry li,#mine li{display:flex;align-items:center;gap:10px}.sw{display:flex;flex:none}.sw i{width:14px;height:14px;border-radius:50%;margin-right:-4px;mix-blend-mode:multiply;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
+
+.src{width:100%;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px;margin:0;border:0}.src[hidden]{display:none}.src legend{font-weight:700;font-size:1.2rem;padding:0;margin-bottom:6px}
+.src{gap:0 24px}.src legend{margin-bottom:2px}.src label{font-size:1.2rem}
+#pw{background:var(--paper);padding-inline:10px;margin-right:-10px}
+header:has(#pw:not([hidden])){mix-blend-mode:normal}
+
+/* choices are always round, notes always carry a label, progress is always numbered */
+.two .dot{width:1.25rem;height:1.25rem;border:3px solid;border-radius:50%;flex:none}.two :checked+.dot{background:currentColor;box-shadow:inset 0 0 0 3px #fffdf7}.kinds.two :checked+.dot{box-shadow:inset 0 0 0 3px #fffdf7}
+.tag{display:inline-block;padding:1px 8px 4px;font-size:1.1rem;line-height:1.1;font-weight:800;border:2px dashed currentColor}.tag.e{border-style:solid;border-color:var(--blue);background:var(--blue);color:var(--paper)}.map .tag.e{background:var(--dark);border-color:var(--dark)}
+.n,.map .n{grid-template-columns:minmax(0,1fr) auto}.nm{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:4px;font-size:1.2rem}.nm .m{font-weight:600}.nm a{overflow-wrap:anywhere}
+.sub-n{margin-left:14px;padding-left:14px!important;border-left:4px solid}
+.prog .num{display:grid;place-items:center;width:28px;height:28px;border:3px solid;border-radius:50%;font:800 1.05rem/1 "Darker Grotesque",Arial,sans-serif;padding-bottom:3px}.prog .num.on{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.prog button,.prog span[data-step]{width:36px;min-height:40px;grid-template:40px/36px}.prog #sh{line-height:1.15;top:0;font-weight:600}.prog #sh b{font-weight:800;margin-right:6px}
+.re{border-left:6px solid var(--blue);padding:2px 0 6px 16px;width:min(100%,46rem);display:grid;gap:2px;justify-items:start}.re p{font-weight:600}.re .rq{font-weight:900;font-size:1.6rem;line-height:1.05;overflow-wrap:anywhere}.re .t{font-size:1.2rem;min-height:36px;text-decoration-thickness:2px}
+.pick-n{gap:2px 22px}#nof{font-weight:600}
+.own input[type=date]{width:12rem;max-width:100%}.plan form .r.sp{justify-content:flex-start;gap:12px 24px}.plan form .b{margin-left:auto}
+#srcs .m{font-weight:600}.chk label{line-height:1.15}
+.bye{background:var(--blue);color:var(--paper)}.bye .box{border-color:currentColor;margin-bottom:18px}.bye>div>p{margin-bottom:18px}.bye :focus-visible{outline-color:var(--paper)}
+#saves{display:grid;gap:12px;max-width:26rem}#saves .b{min-height:60px;font-size:1.5rem;background:var(--yel);color:var(--dark)}#saves .alt{background:none;color:inherit;box-shadow:inset 0 0 0 4px currentColor}@media(hover:hover){#saves .b:hover{background:var(--paper);color:var(--blue)}}
+.last:empty{display:none}
+
+.prog [aria-current],.calm .prog [aria-current]{box-shadow:none}.prog [aria-current] .num{outline:4px solid var(--pink);outline-offset:1px}.calm .prog [aria-current] .num{outline-color:currentColor}
+.prog button,.prog span[data-step]{place-items:center;place-content:center;vertical-align:top;margin:0 2px}.prog li{display:block}
+.chk{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 0 20px}.chk .box{width:100%}
+.own{display:grid;align-content:end;gap:4px}
+
+#svh:focus{outline:none}.sub-n+.n:not(.sub-n){margin-top:12px}
+.prog .num.on{margin:0;max-width:none}
+
+/* only for this page */
+
+.ds{padding:20px var(--g) 80px;display:grid;gap:24px;max-width:1500px}.ds>section{padding-top:56px;display:grid;gap:16px}.top{padding-top:18px}
+.ds>.h{font-size:clamp(3rem,9vw,8rem)!important}.ds p,.ds li{font-weight:600;line-height:1.2}.ds p{max-width:36em}.ds .intro{font-size:1.6rem}
+.ds h2{font-family:var(--f);font-weight:400;font-size:clamp(2.2rem,4vw,3.6rem);line-height:1;padding-bottom:12px;border-bottom:5px solid;scroll-margin-top:16px}.ds h3{font-weight:900;font-size:1.7rem;letter-spacing:-.02em;margin:0}.ds>section>h3{margin-top:24px}.ds b{font-weight:900}.hh{max-width:none!important;font:inherit!important;line-height:inherit!important;position:relative;z-index:1}
+.toc{display:flex;flex-wrap:wrap;gap:0 28px}.toc a{min-height:44px;display:flex;align-items:center;font-weight:800;text-underline-offset:5px;text-decoration-thickness:3px}
+.rules{counter-reset:r;display:grid;gap:12px}.rules li{counter-increment:r;display:block;padding-left:52px;position:relative;max-width:42em}.rules li::before{content:counter(r);position:absolute;left:0;top:0;font-family:var(--f);font-size:2rem;line-height:.9;color:var(--blue)}
+.sw5{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px}.sw5 i{display:block;height:120px;margin-bottom:10px;border:4px solid var(--blue)}.sw5 b,.sw5 span{display:block}.sw5 p{font-size:1.2rem;margin-top:4px}
+.pairs,.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.pairs li,.papers li{padding:16px 16px 20px;border:4px solid var(--blue)}.pairs b,.pairs span,.papers b,.papers span{display:block}
+.inks{display:flex;flex-wrap:wrap;gap:20px 32px}.inks li{display:flex}.inks i{width:44px;height:44px;border-radius:50%;margin-right:-10px;mix-blend-mode:multiply}
+.cbox{background:#f6f6f2;color:var(--blue);border:4px solid;padding:24px;display:grid;gap:16px;justify-items:start}.cbox .tag.e{color:#fff}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:32px;align-items:end}.types>div{display:grid;gap:12px}.dg{font-weight:900!important;font-size:3.4rem;line-height:.9!important;letter-spacing:-.04em}
+.scale li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;border-top:4px solid;padding:10px 0 14px}.scale i{font-style:normal;font-size:1.2rem}.scale span{line-height:1}
+.shape{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px}.shape i{display:flex;height:72px;margin-bottom:12px}.shape b{display:block}.sq{background:var(--yel);width:120px}.ln{border:solid;border-width:4px 0 5px}.tp{height:44px!important;margin-top:28px;width:120px;background:var(--blue)}.gp{gap:16px}.gp u{width:52px;background:var(--pink)}
+.part{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 56px;padding:28px 0 32px;border-bottom:4px solid;align-items:center}.part:last-child{border:0}.txt{display:grid;gap:10px}.txt ul{display:grid;gap:6px;font-size:1.25rem}.demo .yel,.demo .fu{width:100%;margin:0;padding:16px 22px 18px}.demo .b.alt{background:none;color:var(--blue);box-shadow:inset 0 0 0 4px currentColor}.demo .step .yel{border:4px solid var(--blue)}
+.pop{border:6px solid var(--blue);padding:28px;display:grid;gap:16px}.ph{font-family:var(--f);font-weight:400!important;font-size:2rem;padding-right:44px;line-height:1.05!important}
+.shoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:24px}.shoes figure{margin:0}.shoes b{display:block}.print{position:relative;aspect-ratio:1280/900;isolation:isolate}.print img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.which{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 24px}.which b{display:block}.plainl{list-style:disc;padding-left:1.1em;display:grid;gap:8px;max-width:42em}
+
+.ds .n{font-weight:800}.ds .n .m{font-weight:600}.ds .err{font-weight:800}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 24px 16px 0;border-top:4px solid;font-weight:600;line-height:1.15}td:first-child{font-weight:900}th{font-weight:900}
+@media(max-width:860px){.part{grid-template-columns:minmax(0,1fr)}.top{position:static!important;justify-content:flex-start!important}.ds>.h{padding:0}table,thead,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);height:1px;overflow:hidden}tr{border-top:4px solid;padding:12px 0 16px}td{border:0;padding:0}td:nth-child(2)::before{content:"Not: "}}
+</style>
+</head>
+<body>
+<header class="top"><a class="t" href="./">Open the tool</a></header>
+<main class="ds">
+<div class="h"><span aria-hidden="true">Design system</span><h1>Design system</h1></div>
+<p class="intro">How “Walk a mile” looks, works and sounds. Use this page when you change the tool or add something to it. The examples use the tool’s real styles.</p>
+<nav class="toc" aria-label="On this page"><a href="#rules">5 rules</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#shape">Shape and space</a><a href="#parts">Parts</a><a href="#shoe-print">The shoe</a><a href="#words">Words</a><a href="#access">Accessibility</a></nav>
+
+<section id="rules"><h2>5 rules</h2><ol class="rules">
+<li><b>One question at a time.</b> If people don’t need it now, leave it out or put it under “Stuck?” or “Settings”.</li>
+<li><b>Never rely on colour or shape.</b> Say it in words too. A label that says “Evidence” can’t be mistaken for a ticked box.</li>
+<li><b>One look for each job.</b> If 2 things work the same way, they look the same.</li>
+<li><b>Questions work for any audience.</b> Say “your audience”. Never put words people typed into a question.</li>
+<li><b>The shoe is the bright bit.</b> Everything around it stays flat and plain.</li></ol></section>
+
+<section id="colour"><h2>Colour</h2><p>These do most of the work.</p><ul class="sw5">
+<li><i style="background:#0b3cff"></i><b>Ink blue</b><span>#0b3cff</span><p>Text, lines and main buttons</p></li><li><i style="background:#ffe100"></i><b>Yellow</b><span>#ffe100</span><p>Boxes to fill in, and the map</p></li><li><i style="background:#ff3f7f"></i><b>Pink</b><span>#ff3f7f</span><p>Follow-ups, hover and the shadow on headlines</p></li><li><i style="background:#0a2a10"></i><b>Dark green</b><span>#0a2a10</span><p>Text on yellow</p></li><li><i style="background:#f6f6f2"></i><b>Paper</b><span>#f6f6f2</span><p>The background</p></li><li><i style="background:#fffdf7"></i><b>White</b><span>#fffdf7</span><p>The note box on question screens</p></li></ul>
+<h3>Pairs you can use</h3><p>Text needs at least 4.5 to 1. All of these pass.</p><ul class="pairs"><li style="background:#f6f6f2;color:#0b3cff"><b>Blue on paper</b><span>6.2 to 1</span></li><li style="background:#0b3cff;color:#f6f6f2"><b>Paper on blue</b><span>6.2 to 1</span></li><li style="background:#ffe100;color:#0a2a10"><b>Green on yellow</b><span>11.9 to 1</span></li><li style="background:#ffe100;color:#0b3cff"><b>Blue on yellow</b><span>5.2 to 1</span></li><li style="background:#ff3f7f;color:#12003a"><b>Dark purple on pink</b><span>5.8 to 1</span></li><li style="background:#0a2a10;color:#ffffff"><b>White on green</b><span>15.5 to 1</span></li></ul>
+<h3>Question papers</h3><p>Each question has its own background, so people can tell they’ve moved on. Use blue text on all of them.</p><ol class="papers"><li style="background:#ffe100"><b>Goal</b><span>#ffe100</span><span>5.2 to 1</span></li><li style="background:#a9f0b8"><b>Needs</b><span>#a9f0b8</span><span>5.1 to 1</span></li><li style="background:#c2daff"><b>Actions</b><span>#c2daff</span><span>4.8 to 1</span></li><li style="background:#ffc9db"><b>Feelings</b><span>#ffc9db</span><span>4.7 to 1</span></li><li style="background:#e3d6ff"><b>Influences</b><span>#e3d6ff</span><span>4.9 to 1</span></li><li style="background:#ffd2a0"><b>Barriers</b><span>#ffd2a0</span><span>4.8 to 1</span></li></ol>
+<h3>Shoe inks</h3><p>Each new map gets one of these sets and keeps it. They’re only for the shoe. The first set is for the start page and the example.</p><ul class="inks"><li><i style="background:#ffe100"></i><i style="background:#ff3f7f"></i><i style="background:#0b3cff"></i><span class="vh">Set 1: #ffe100, #ff3f7f, #0b3cff</span></li><li><i style="background:#ffd23f"></i><i style="background:#ff6b1a"></i><i style="background:#1f5c3a"></i><span class="vh">Set 2: #ffd23f, #ff6b1a, #1f5c3a</span></li><li><i style="background:#ffe100"></i><i style="background:#00b3a4"></i><i style="background:#2b2d8f"></i><span class="vh">Set 3: #ffe100, #00b3a4, #2b2d8f</span></li><li><i style="background:#ffb000"></i><i style="background:#4fa3ff"></i><i style="background:#1d2b6b"></i><span class="vh">Set 4: #ffb000, #4fa3ff, #1d2b6b</span></li><li><i style="background:#ff8fb1"></i><i style="background:#7bd650"></i><i style="background:#1e4d2b"></i><span class="vh">Set 5: #ff8fb1, #7bd650, #1e4d2b</span></li><li><i style="background:#9ff0c8"></i><i style="background:#a78bfa"></i><i style="background:#3a1c71"></i><span class="vh">Set 6: #9ff0c8, #a78bfa, #3a1c71</span></li><li><i style="background:#ffd23f"></i><i style="background:#e63946"></i><i style="background:#1d3557"></i><span class="vh">Set 7: #ffd23f, #e63946, #1d3557</span></li><li><i style="background:#ff9ec7"></i><i style="background:#ffcc00"></i><i style="background:#7a1fa2"></i><span class="vh">Set 8: #ff9ec7, #ffcc00, #7a1fa2</span></li><li><i style="background:#ffe7a3"></i><i style="background:#3d5afe"></i><i style="background:#1a1a2e"></i><span class="vh">Set 9: #ffe7a3, #3d5afe, #1a1a2e</span></li><li><i style="background:#ffe100"></i><i style="background:#d63aff"></i><i style="background:#0f5132"></i><span class="vh">Set 10: #ffe100, #d63aff, #0f5132</span></li></ul>
+<h3>Calm version</h3><p>For sensitive subjects. The same parts, with quiet colours, no shoe and no movement.</p><div class="calm cbox"><div class="h s"><p class="hh">How does your audience feel right now?</p></div><ul><li class="n "><span>Worried about being judged<span class="nm"><span class="tag ">Hunch</span></span></span></li><li class="n "><span>Relieved when someone calls back<span class="nm"><span class="tag e">Evidence</span><span class="m">Research</span></span></span></li></ul><button type="button" class="b">Next: influences</button></div></section>
+
+<section id="type"><h2>Type</h2><div class="types">
+<div><div class="h s" ><span aria-hidden="true">Bagel Fat One</span><p class="hh">Bagel Fat One</p></div><p>For headlines only. Always one weight. On the biggest headlines, a pink copy sits slightly down and to the right, like a print that’s lined up a little off.</p></div>
+<div><p class="dg">Darker Grotesque</p><p>For everything else. It looks small for its size, so keep it at 1.2rem or bigger, except in labels.</p></div></div>
+<ul class="scale"><li><span style="font-size:2.6rem;font-weight:900;letter-spacing:-.03em">What people type</span><i>Big, weight 900</i></li><li><span style="font-size:1.6rem;font-weight:900">The note you’re talking about</span><i>1.6rem, weight 900</i></li><li><span style="font-weight:800">Buttons, notes and labels</span><i>1.375rem, weight 800</i></li><li><span style="font-weight:600">Text to read</span><i>1.375rem, weight 600</i></li><li><span style="font-size:1.2rem;font-weight:600">Extra detail, such as names</span><i>1.2rem, weight 600</i></li></ul></section>
+
+<section id="shape"><h2>Shape and space</h2><ul class="shape"><li><i class="sq"></i><b>Square corners</b><p>On every box and button. Only choices and step numbers are round.</p></li><li><i class="ln"></i><b>Thick lines</b><p>4px around text boxes and between rows. 5px under headings. No shadows on boxes.</p></li><li><i class="tp"></i><b>44px to tap</b><p>The usual smallest height for a button or choice. Small links, such as “Edit” next to a note, can be 30px.</p></li><li><i class="gp"><u></u><u></u></i><b>16px between things</b><p>And at least 48px between sections.</p></li></ul></section>
+
+<section id="parts"><h2>Parts</h2>
+<section class="part" id="buttons"><div class="txt"><h3>Buttons</h3><p>One main button on each screen. It says what happens next.</p><ul><li><b>Do</b> use the filled button for the main action, the outline for others of the same size, and an underlined one for the rest.</li><li><b>Do</b> say what it does: “Save the poster”.</li><li><b>Don’t</b> use 2 filled buttons side by side.</li></ul></div><div class="demo"><div class="r" style="gap:16px 26px"><button type="button" class="b">Add to map</button><button type="button" class="b alt">Copy as text</button><button type="button" class="t">See the map</button></div></div></section>
+<section class="part" id="choices"><div class="txt"><h3>Choices</h3><p>Round, with a dot in the one you’ve picked. The picked one is underlined too.</p><ul><li><b>Do</b> use this whenever people pick one thing from a short list.</li><li><b>Do</b> have one picked already if there’s a safe answer.</li><li><b>Don’t</b> use filled squares. In testing, one looked like a ticked box.</li></ul></div><div class="demo"><div class="yel"><fieldset class="two"><legend class="vh">Example of hunch or evidence</legend><label><input type="radio" name="Exampleofhunchorevidence" checked><i class="dot" aria-hidden="true"></i>Hunch</label><label><input type="radio" name="Exampleofhunchorevidence" ><i class="dot" aria-hidden="true"></i>Evidence</label></fieldset></div></div></section>
+<section class="part" id="labels"><div class="txt"><h3>Hunch and evidence labels</h3><p>Every note says which it is. A hunch has a dashed outline. Evidence is filled in.</p><ul><li><b>Do</b> put where it came from next to the label, then who added it.</li><li><b>Don’t</b> use these labels for anything else.</li></ul></div><div class="demo"><ul><li class="n "><span>Friends all swim every week<span class="nm"><span class="tag ">Hunch</span><span class="m">Caitlin</span></span></span></li><li class="n "><span>Wants to swim with their grandchildren<span class="nm"><span class="tag e">Evidence</span><span class="m">Research</span><span class="m">Annual Report, page 12</span></span></span></li></ul></div></section>
+<section class="part" id="followups"><div class="txt"><h3>Notes and follow-ups</h3><p>An answer sits under the note that prompted it.</p><ul><li><b>Do</b> keep it to one level. An answer to an answer joins the same group.</li><li><b>Don’t</b> show a follow-up answer without its note.</li></ul></div><div class="demo"><ul><li class="n "><span>Friends all swim every week<span class="nm"><span class="tag ">Hunch</span></span></span></li><li class="n sub-n"><span>They feel left out on holiday<span class="nm"><span class="tag ">Hunch</span><span class="m">Caitlin</span></span></span></li></ul></div></section>
+<section class="part" id="ask"><div class="txt"><h3>Follow-up question</h3><p>Pink, because it’s the tool joining in. It shows the note first, then the question.</p><ul><li><b>Do</b> ask one question only.</li><li><b>Do</b> always let people dismiss it.</li><li><b>Don’t</b> suggest an answer.</li></ul></div><div class="demo"><div class="fu"><p>Caitlin said “Swim with grandkids”, with evidence.</p><p class="q2">How do we know that?</p><div class="r"><button type="button" class="t">Ask everyone this</button><button type="button" class="t">Answer this</button><button type="button" class="t">Dismiss</button></div></div></div></section>
+<section class="part" id="about"><div class="txt"><h3>What this is about</h3><p>A blue line down the side means “this is the note we’re talking about”.</p><ul><li><b>Do</b> use it anywhere a screen is about one note, such as decisions.</li></ul></div><div class="demo"><div class="re"><p>Following up on Caitlin’s evidence</p><p class="rq">“Swim with grandkids”</p><button type="button" class="t">Cancel</button></div></div></section>
+<section class="part" id="noteform"><div class="txt"><h3>Add a note</h3><p>The one box people use the whole way through.</p><ul><li><b>Do</b> keep the line of help under it to one or 2 sentences.</li><li><b>Don’t</b> add more choices to it. Ideas have their own pop-up for this reason.</li></ul></div><div class="demo"><div class="step"><div class="yel"><label class="vh" for="d1">Add a note</label><input class="big" id="d1" placeholder="Type a note"><div class="r sp"><fieldset class="two"><legend class="vh">How do you know</legend><label><input type="radio" name="Howdoyouknow" checked><i class="dot" aria-hidden="true"></i>Hunch</label><label><input type="radio" name="Howdoyouknow" ><i class="dot" aria-hidden="true"></i>Evidence</label></fieldset><button type="button" class="b">Add to map</button></div></div></div></div></section>
+<section class="part" id="steps"><div class="txt"><h3>Progress</h3><p>Numbers 1 to 6. Filled means it has notes. The pink ring is where you are.</p><ul><li><b>Do</b> also say it in words: “3 of 6: actions”.</li></ul></div><div class="demo"><div class="prog"><nav aria-label="Example questions"><ol><li><button type="button" data-step="0" ><i class="num on" aria-hidden="true">1</i><span class="vh">Question 1</span></button></li><li><button type="button" data-step="1" ><i class="num on" aria-hidden="true">2</i><span class="vh">Question 2</span></button></li><li><button type="button" data-step="2" aria-current=step><i class="num " aria-hidden="true">3</i><span class="vh">Question 3</span></button></li><li><button type="button" data-step="3" ><i class="num " aria-hidden="true">4</i><span class="vh">Question 4</span></button></li><li><button type="button" data-step="4" ><i class="num " aria-hidden="true">5</i><span class="vh">Question 5</span></button></li><li><button type="button" data-step="5" ><i class="num " aria-hidden="true">6</i><span class="vh">Question 6</span></button></li></ol></nav></div></div></section>
+<section class="part" id="boxes"><div class="txt"><h3>Text boxes</h3><p>The label goes above the box and stays there.</p><ul><li><b>Do</b> write “(optional)” in the label if people can skip it.</li><li><b>Do</b> say how to fix a mistake: “Enter your audience”.</li><li><b>Don’t</b> use the grey example text as the label. It disappears when people type.</li></ul></div><div class="demo"><div><label class="f" for="d2">What surprised you most?</label><input class="box" id="d2"></div><div style="margin-top:20px"><label class="f" for="d3">Who is your audience?</label><input class="box" id="d3" aria-describedby="d3e"><p class="err" id="d3e">Enter your audience</p></div></div></section>
+<section class="part" id="popups"><div class="txt"><h3>Pop-ups</h3><p>A thick blue border, one job, and an X in the top right corner.</p><ul><li><b>Do</b> let people close it with the X or the Esc key.</li><li><b>Do</b> put people back where they were.</li><li><b>Don’t</b> use one just to tell people something. Use a message at the bottom of the screen.</li></ul></div><div class="demo"><div class="pop"><div class="xb"><span class="x" aria-hidden="true"></span></div><p class="ph">Any other thoughts or ideas?</p><div class="r"><button type="button" class="b">Save and carry on</button><button type="button" class="t">Nothing to add</button></div></div></div></section>
+</section>
+
+<section id="shoe-print"><h2>The shoe</h2><p>The shoe shows how much you know. It’s a progress bar you’d want to put on a wall.</p><div class="shoes"><figure><div class="print" role="img" aria-label="A dotted outline of a high-top trainer"><img src="img/base.webp" alt="" style="mix-blend-mode:normal"><img src="img/feelings-key.webp" alt=""><img src="img/actions-key.webp" alt=""><img src="img/pains-key.webp" alt=""><img src="img/goal-key.webp" alt=""><img src="img/needs-key.webp" alt=""><img src="img/influences-key.webp" alt=""></div><figcaption><b>No notes yet</b> Dotted outline</figcaption></figure><figure><div class="print" role="img" aria-label="The trainer printed in blue only"><img src="img/base.webp" alt="" style="mix-blend-mode:normal"><img src="img/feelings-b.webp" alt=""><img src="img/actions-b.webp" alt=""><img src="img/pains-b.webp" alt=""><img src="img/goal-b.webp" alt=""><img src="img/needs-b.webp" alt=""><img src="img/influences.webp" alt="" style="mix-blend-mode:normal;opacity:0.45"></div><figcaption><b>Only hunches</b> One colour</figcaption></figure><figure><div class="print" role="img" aria-label="The trainer printed in full colour"><img src="img/base.webp" alt="" style="mix-blend-mode:normal"><img src="img/feelings-p.webp" alt=""><img src="img/feelings-b.webp" alt=""><img src="img/actions-p.webp" alt=""><img src="img/actions-b.webp" alt=""><img src="img/pains-p.webp" alt=""><img src="img/pains-b.webp" alt=""><img src="img/goal-y.webp" alt=""><img src="img/goal-p.webp" alt=""><img src="img/goal-b.webp" alt=""><img src="img/needs-y.webp" alt=""><img src="img/needs-b.webp" alt=""><img src="img/influences.webp" alt="" style="mix-blend-mode:normal;opacity:1"></div><figcaption><b>Evidence</b> Full colour</figcaption></figure></div>
+<h3>Which question prints which part</h3><ul class="which"><li><b>Goal</b> Sole</li><li><b>Needs</b> Midsole</li><li><b>Actions</b> Upper</li><li><b>Feelings</b> Tongue</li><li><b>Influences</b> Laces</li><li><b>Barriers</b> Heel</li></ul>
+<h3>Movement</h3><ul class="plainl"><li>Things move because someone did something: a note lands, a part prints, the shoe hops at the end.</li><li>The walking shoes on the start page are the only thing that repeats. They always have a pause button.</li><li>“Motion off”, the calm version and the device’s own setting all stop movement.</li></ul></section>
+
+<section id="words"><h2>Words</h2><p>Short sentences and everyday words. Write it the way you’d say it to someone in the room.</p><table><caption class="vh">Words to use and avoid</caption><thead><tr><th scope="col">Say</th><th scope="col">Not</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><td>What has your audience already tried?</td><td>What have they already tried?</td><td>In testing, it wasn’t clear who “they” were</td></tr>
+<tr><td>Trying to: find swimming lessons</td><td>They’re trying to find swimming lessons</td><td>It makes sense whatever people type</td></tr>
+<tr><td>Add to map</td><td>Print it</td><td>It says what the button does</td></tr>
+<tr><td>Hunch</td><td>Assumption</td><td>Nobody minds admitting to a hunch</td></tr>
+<tr><td>Evidence</td><td>Fact</td><td>You’ve seen or heard it, but it may not be true for everyone</td></tr>
+<tr><td>Barriers</td><td>Pains</td><td>It’s clear without knowing the method</td></tr></tbody></table>
+<h3>Writing a new question</h3><ul class="plainl"><li>Say “your audience” the first time.</li><li>Ask one thing.</li><li>Make it something you can’t answer with yes or no.</li><li>Keep it to about 12 words.</li></ul></section>
+
+<section id="access"><h2>Accessibility</h2><p>Check these before you change anything live.</p><ul class="plainl"><li>Everything works with a keyboard, and you can always see where you are.</li><li>It works on a screen 320px wide, with nothing cut off.</li><li>Text is at least 4.5 to 1 against its background.</li><li>Every box has a label you can see. The one exception is “Type a note”, which has a label for screen readers because the question is the heading above it.</li><li>New notes and messages are read out to screen readers.</li><li>It passes automated checks. Nobody has tested it with a screen reader yet.</li></ul></section>
+</main><footer>Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></footer>
+</body>
+</html>

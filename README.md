@@ -20,6 +20,10 @@ One person shares their screen and leads. Everyone else can join with a link or 
 
 There's a short guide in the tool for anyone leading a session for the first time.
 
+## Design system
+
+The [design system](https://ashjcurtis.github.io/empathy-map-builder/design-system.html) shows the colours, type, parts and words the tool uses, with live examples. Check it before you change or add anything.
+
 ## Privacy
 
 Maps are stored online so people can join. Each map is deleted 30 days after its last change, or when the person leading deletes it. Anyone with the link or code can see the notes while the map is online, so leave out names and private details about real people.
