@@ -178,6 +178,28 @@ html:has(.bar.on){scroll-padding-bottom:110px}.step #toast{bottom:104px}
 .src input:checked+span{background:var(--blue);border-color:var(--blue);color:var(--paper)}.src input:focus-visible+span{outline:4px solid var(--blue);outline-offset:3px}
 #pw{background:var(--paper);padding-inline:10px;margin-right:-10px}
 header:has(#pw:not([hidden])){mix-blend-mode:normal}
+
+/* choices are always round, notes always carry a label, progress is always numbered */
+.two .dot{width:1.25rem;height:1.25rem;border:3px solid;border-radius:50%;flex:none}.two :checked+.dot{background:currentColor;box-shadow:inset 0 0 0 3px #fffdf7}.kinds.two :checked+.dot{box-shadow:inset 0 0 0 3px #fffdf7}
+.tag{display:inline-block;padding:1px 8px 4px;font-size:1.1rem;line-height:1.1;font-weight:800;border:2px dashed currentColor}.tag.e{border-style:solid;border-color:var(--blue);background:var(--blue);color:var(--paper)}.map .tag.e{background:var(--dark);border-color:var(--dark)}
+.n,.map .n{grid-template-columns:minmax(0,1fr) auto}.nm{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:4px;font-size:1.2rem}.nm .m{font-weight:600}.nm a{overflow-wrap:anywhere}
+.sub-n{margin-left:14px;padding-left:14px!important;border-left:4px solid}
+.prog .num{display:grid;place-items:center;width:28px;height:28px;border:3px solid;border-radius:50%;font:800 1.05rem/1 "Darker Grotesque",Arial,sans-serif;padding-bottom:3px}.prog .num.on{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.prog button,.prog span[data-step]{width:36px;min-height:40px;grid-template:40px/36px}.prog #sh{line-height:1.15;top:0;font-weight:600}.prog #sh b{font-weight:800;margin-right:6px}
+.re{border-left:6px solid var(--blue);padding:2px 0 6px 16px;width:min(100%,46rem);display:grid;gap:2px;justify-items:start}.re p{font-weight:600}.re .rq{font-weight:900;font-size:1.6rem;line-height:1.05;overflow-wrap:anywhere}.re .t{font-size:1.2rem;min-height:36px;text-decoration-thickness:2px}
+.pick-n{gap:2px 22px}#nof{font-weight:600}
+.own input[type=date]{width:12rem;max-width:100%}.plan form .r.sp{justify-content:flex-start;gap:12px 24px}.plan form .b{margin-left:auto}
+#srcs .m{font-weight:600}.chk label{line-height:1.15}
+.bye{background:var(--blue);color:var(--paper)}.bye .box{border-color:currentColor;margin-bottom:18px}.bye>div>p{margin-bottom:18px}.bye :focus-visible{outline-color:var(--paper)}
+#saves{display:grid;gap:12px;max-width:26rem}#saves .b{min-height:60px;font-size:1.5rem;background:var(--yel);color:var(--dark)}#saves .alt{background:none;color:inherit;box-shadow:inset 0 0 0 4px currentColor}@media(hover:hover){#saves .b:hover{background:var(--paper);color:var(--blue)}}
+.last:empty{display:none}
+
+.prog [aria-current],.calm .prog [aria-current]{box-shadow:none}.prog [aria-current] .num{outline:4px solid var(--pink);outline-offset:1px}.calm .prog [aria-current] .num{outline-color:currentColor}
+.prog button,.prog span[data-step]{place-items:center;place-content:center;vertical-align:top;margin:0 2px}.prog li{display:block}
+.chk{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 0 20px}.chk .box{width:100%}
+.own{display:grid;align-content:end;gap:4px}
+
+#svh:focus{outline:none}.sub-n+.n:not(.sub-n){margin-top:12px}
 </style>
 </head>
 <body>
@@ -190,52 +212,51 @@ header:has(#pw:not([hidden])){mix-blend-mode:normal}
 <dialog id="dlg"></dialog>
 <script>
 {
-/* The questions. Edit the words here. A = the audience, D = what they're trying to do, n(step) = an earlier note. */
+/* The questions. Edit the words here. They say “your audience”, so they make sense whatever people type in. */
 const STEPS=[
- {id:'goal',name:'Goal',is:'what they want from this',part:'sole',cap:'The goal is the sole. Everything else stands on what they want.',ask:[
-  c=>`They're trying to ${c.D}. What do they get out of it?`,
-  ()=>`Say it all goes well. What's different in a month?`,
-  ()=>`Why now? What changed?`,
-  ()=>`How will they know it's worked?`,
-  c=>c.n('goal')&&`You said ${quote(c.n('goal'))} Why does that matter to them?`]},
- {id:'needs',name:'Needs',is:'what they need to know or have',part:'midsole',cap:'Needs are the midsole. This is the support that keeps them going.',ask:[
-  c=>c.n('goal')?`You said ${quote(c.n('goal'))} What do they need to know first?`:`What do they need to know first?`,
-  ()=>`It's 11pm. What do they type into a search box?`,
-  ()=>`What would they be too embarrassed to ask?`,
-  ()=>`What would they need to see to trust you?`,
-  ()=>`What do they need to have ready before they start?`]},
- {id:'actions',name:'Actions',is:'what they do, and what they’ve tried',part:'upper',cap:'Actions are the upper. It’s the part everyone can see.',ask:[
-  ()=>`What have they already tried?`,
-  c=>c.n('needs')&&`You said ${quote(c.n('needs'))} Where do they look for that?`,
-  ()=>`What are they doing 5 minutes before they contact you?`,
-  ()=>`Where do they go if they don't come to you?`,
-  ()=>`What do they do first?`]},
- {id:'feelings',name:'Feelings',is:'what it’s like for them',part:'tongue',cap:'Feelings are the tongue. They’re mostly hidden, and close to the foot.',ask:[
-  c=>c.n('actions')?`${quote(c.n('actions'))} How did they feel after that?`:`How do they feel right now?`,
-  ()=>`What would they never say out loud?`,
-  ()=>`What are they dreading?`,
-  ()=>`What are they proud of?`,
-  ()=>`At what point do they relax?`]},
- {id:'influences',name:'Influences',is:'the people and things that shape them',part:'laces',cap:'Influences are the laces. They’re the people and things that pull on them.',ask:[
-  c=>c.n('feelings')?`${quote(c.n('feelings'))} Who or what made them feel that way?`:`Who or what shapes how they think?`,
-  ()=>`Who would they ask first?`,
-  ()=>`What have they seen or heard lately?`,
-  ()=>`What happened last time they tried something like this?`,
-  ()=>`Who might talk them out of it?`]},
- {id:'pains',name:'Barriers',is:'what gets in their way',part:'heel',cap:'Pain points are the heel. This is where it rubs.',ask:[
-  c=>c.n('needs')?`You said ${quote(c.n('needs'))} What stops them ${/\?$/.test(c.n('needs'))?'finding out':'getting it'}?`:`What gets in their way?`,
-  ()=>`What makes them close the tab?`,
-  ()=>`What does this cost them in money, time or pride?`,
-  ()=>`Picture them on a bad day. What's too much for them?`,
-  ()=>`Have you ever seen someone get stuck? What happened?`]}];
+ {id:'goal',name:'Goal',part:'sole',ask:[
+  'What does your audience want to get out of this?',
+  'If it all goes well, what’s different for your audience in a month?',
+  'Why now? What has changed for your audience?',
+  'How will your audience know it has worked?',
+  'Why does this matter to your audience?']},
+ {id:'needs',name:'Needs',part:'midsole',ask:[
+  'What does your audience need to know first?',
+  'What would your audience type into a search box?',
+  'What would your audience be too embarrassed to ask?',
+  'What would your audience need to see to trust you?',
+  'What does your audience need to have ready before they start?']},
+ {id:'actions',name:'Actions',part:'upper',ask:[
+  'What has your audience already tried?',
+  'Where does your audience look for help?',
+  'What is your audience doing just before they contact you?',
+  'Where does your audience go if they don’t come to you?',
+  'What does your audience do first?']},
+ {id:'feelings',name:'Feelings',part:'tongue',ask:[
+  'How does your audience feel right now?',
+  'What would your audience never say out loud?',
+  'What is your audience dreading?',
+  'What is your audience proud of?',
+  'When does your audience start to relax?']},
+ {id:'influences',name:'Influences',part:'laces',ask:[
+  'Who or what influences your audience?',
+  'Who would your audience ask first?',
+  'What has your audience seen or heard lately?',
+  'What happened last time your audience tried something like this?',
+  'Who might put your audience off?']},
+ {id:'pains',name:'Barriers',part:'heel',ask:[
+  'What gets in your audience’s way?',
+  'What makes your audience give up?',
+  'What does this cost your audience in money, time or pride?',
+  'What is too much for your audience on a bad day?',
+  'Have you seen someone in your audience get stuck? What happened?']}];
 const TWISTS={
- goal:[[`They can only get one thing out of this. What do they pick?`,true],[`They're doing this for their mum. What changes?`],[`It takes longer than they hoped. What still matters most?`,true]],
- needs:[[`Their phone is on 4% battery. What do they look for first?`,true],[`Your website is down. What do they still need to find out?`,true]],
- actions:[[`They only have 10 minutes. What do they skip?`,true],[`They get halfway and the doorbell goes. Do they come back?`],[`Someone offers to do it with them. What do they do differently?`,true]],
- feelings:[[`The last person they spoke to was rude. How do they feel about trying again?`,true],[`It's a week later and nothing has happened. What are they thinking?`,true]],
- influences:[[`A friend asks “Have you sorted that yet?” What do they say back?`],[`They read a bad review the night before. Does it change their mind?`],[`Someone close to them wants to help. What do they say?`,true],[`They meet someone who's been through the same thing. What do they ask?`,true]],
- pains:[[`English isn't their first language. What gets harder?`,true],[`They use a screen reader. What gets in their way?`,true],[`They've just had a bad night's sleep. Which bit is harder?`,true]]};
-const quote=t=>`“${t}”${/[?!.…]$/.test(t)?'':'.'}`;
+ goal:[['Your audience can only get one thing out of this. What do they pick?',true],['Your audience is doing this for someone they love. What changes?'],['It takes longer than your audience hoped. What still matters most?',true]],
+ needs:[['Your audience’s phone is on 4% battery. What do they look for first?',true],['Your website is down. What does your audience still need to find out?',true]],
+ actions:[['Your audience only has 10 minutes. What do they skip?',true],['Your audience gets interrupted halfway. Do they come back?'],['Someone offers to help your audience. What do they do differently?',true]],
+ feelings:[['The last person your audience spoke to was rude. How do they feel about trying again?',true],['It’s a week later and nothing has happened. What is your audience thinking?',true]],
+ influences:[['A friend asks your audience “Have you sorted that yet?” What do they say back?'],['Your audience reads a bad review the night before. Does it change their mind?'],['Someone close to your audience wants to help. What do they say?',true],['Your audience meets someone who’s been through the same thing. What do they ask?',true]],
+ pains:[['English isn’t your audience’s first language. What gets harder?',true],['Your audience uses a screen reader. What gets in their way?',true],['Your audience has just had a bad night’s sleep. Which bit is harder?',true]]};
 /* the calm version: same questions, no shoe, no movement */
 const HEAVY=/\b(bereave\w*|grie[fv]\w*|death|dying|died|dead|funeral\w*|cancer|tumou?r|dementia|alzheimer\S*|parkinson\S*|terminal\w*|palliative|hospice|suicid\w*|self.?harm\w*|abus\w*|violen\w*|assault\w*|rape\w*|miscarr\w*|stillb\w*|baby loss|pregnancy loss|in debt|debts?|bailiffs?|evict\w*|homeless\w*|addict\w*|depress\w*|anxiety|mental health|eating disorders?|refugees?|asylum|trafficking|meningitis|sepsis|strokes?|life.?limiting|seriously ill|diagnos\w*)\b/i;
 const CALM={goal:'What they want, and why it matters to them.',needs:'What they need to know, do or feel sure about.',actions:'What they do, and what they’ve tried.',feelings:'What it’s like for them. Take your time with this one.',influences:'The people and things that shape what they do.',pains:'What makes this harder than it should be.'};
@@ -329,16 +350,20 @@ $('#toast button').onclick=()=>{if(undo)undo();undo=null;$('#toast').hidden=true
 
 /* ---------- How it leads the conversation ---------- */
 const short=s=>{s=String(s).trim().replace(/[.!]+$/,'');return s.length>70?s.slice(0,67).replace(/\s+\S*$/,'')+'…':s};
-const ctx=()=>({D:low(meta().doing)||'get something done',A:low(meta().audience),n:id=>{const l=notes(id).filter(n=>n.text.split(/\s+/).length>2);return l.length?short(l[(meta().di?.[id+'x']||0)%l.length].text):''}});
 function nextQ(first){const m=meta(),s=step(),di={...(m.di||{})};let i=di[s.id]||0,t;
- for(let k=0;k<s.ask.length&&!t;k++){t=s.ask[i%s.ask.length](ctx());i++}
- if(calm)t=t.replace('What do they get out of it?','What matters most to them about that?');
+ for(let k=0;k<s.ask.length&&!t;k++){t=s.ask[i%s.ask.length];i++}
  di[s.id]=i;setQ(first?'Start here':'Another way in',t,{di})}
 function twist(){const id=step().id,all=meta().ti,ti=all&&typeof all==='object'?all:{},i=ti[id]||0,L=TWISTS[id].filter(x=>!calm||x[1]);setQ('What if?',L[i%L.length][0],{ti:{...ti,[id]:i+1}})}
-function setQ(label,text,extra){const m=meta(),q={label,text,who:chooseWho()};setMeta({...(extra||{}),qs:{...(m.qs||{}),[STEPS[m.step].id]:q}});paint();say((q.who?person(q.who)+'. ':'')+text)}
-function chooseWho(not){const p=all('person');if(p.length<2)return'';const last=meta().qs?.[step().id]?.who;
- const c=Object.fromEntries(p.map(x=>[x.id,notes().filter(n=>n.by===x.id).length]));
- const l=p.filter(x=>x.id!==last&&x.id!==not);const lo=Math.min(...l.map(x=>c[x.id]));const s=l.filter(x=>c[x.id]===lo);return s[Math.floor(Math.random()*s.length)].id}
+/* A follow-up remembers the note it's about, and the question to go back to once someone has answered */
+function setQ(label,text,extra,about){const m=meta(),id=STEPS[m.step].id,c=m.qs?.[id],q={label,text,...(about===undefined?{}:{re:about,back:c?.back||{label:c?.label||'',text:c?.text||''}})};setMeta({...(extra||{}),qs:{...(m.qs||{}),[id]:q}});paint();say(text)}
+const mainQ=()=>{const q=meta().qs?.[step().id];if(q?.back)setMeta({qs:{...meta().qs,[step().id]:q.back}})};
+function settle(v){const q=meta()?.qs?.[v.step];if(host()&&q?.back&&(!q.re||v.re===q.re))setMeta({qs:{...meta().qs,[v.step]:q.back}})}
+/* which note is being answered. It's fixed when someone starts typing, so their answer still links if the question moves on */
+let re=null,draft;const rootOf=id=>{const n=store.items.get(id);return n&&n.re&&store.items.get(n.re)?n.re:id};
+const nowRe=()=>{const q=meta().qs?.[step().id];return re||(q?.re?{id:q.re,all:true,ask:q.text}:null)};
+const target=()=>{const t=draft===undefined?nowRe():draft,n=t&&store.items.get(t.id);return n&&n.type==='note'&&n.step===step().id?t:null};
+/* notes in order, with each answer straight after the note it follows up */
+const tree=(s,rev)=>{const l=notes(s),top=l.filter(n=>!n.re||!l.some(x=>x.id===n.re));if(rev)top.reverse();return top.flatMap(n=>[n,...l.filter(x=>x.re===n.id).map(x=>({...x,sub:true}))])};
 const RX={
  fix:/\b((we|you) (should|could|need to|must)(?!n['’]t)|we can(?!['’]?t|not)|let['’]?s (?!say)|they should (?!be able|know)|should (add|build|make|create|run|offer|send)|(add|build|launch|design|redesign) (a|an|some|more|new|the)\b)|^(a|new) (page|app|website|leaflet|chatbot|newsletter|campaign) (to|for|(that|which) (explains|shows|tells|helps|lets|makes|answers|gives))\b/i,
  every:/^(everyone|everybody|nobody|no one|all of them|they all) (?!to\b|in\b|at\b|around\b|else\b|on\b|with\b|from\b|who\b|they\b)\w|^they( are|['’]re)? (always|never|constantly)\b/i,
@@ -352,27 +377,27 @@ const RX={
  feel:/^(feel(ing|s)? )?(very |really |quite |a bit )?(nervous|anxious|worried|scared|happy|sad|angry|confused|frustrated|embarrassed|excited|stressed|overwhelmed|proud|lonely|bored|annoyed|hopeful|ashamed|guilty|sceptical|skeptical)$/i,
  good:/\b(happy|proud|excited|hopeful|relieved|calm|confident|joy|love|glad|pleased|satisf\w+)\b/i,
  bad:/\b(nervous|anxious|worr\w+|scared|sad|angry|confus\w+|frustrat\w+|embarrass\w+|stress\w+|overwhelm\w+|lonely|dread\w*|asham\w+|guilt\w*|scep\w+|fear\w*|afraid|hate\w*)\b/i};
-function follow(n){const t=n.text.trim(),w=t.split(/\s+/).length,by=n.by&&n.by!==me.pid&&person(n.by)?person(n.by)+' said ':'You said ',q=`${by}“${short(t)}”`,l=notes(n.step);let m;
- if(m=t.match(RX.fix))return{id:n.id,why:q+'. That sounds like a fix.',ask:'What problem would that solve for them?',acts:['idea','keep']};
- if(m=t.match(RX.work))return{id:n.id,why:`${q}. “${m[0]}” is work talk.`,ask:'How would they say that to a friend?',acts:['edit']};
+function follow(n){if(n.re)return null;const t=n.text.trim(),w=t.split(/\s+/).length,by=n.by&&n.by!==me.pid&&person(n.by)?person(n.by)+' said ':'You said ',q=`${by}“${short(t)}”`,l=notes(n.step);let m;
+ if(m=t.match(RX.fix))return{id:n.id,why:q+'. That sounds like a fix.',ask:'What problem would that solve for your audience?',acts:['idea','keep']};
+ if(m=t.match(RX.work))return{id:n.id,why:`${q}. “${m[0]}” is work talk.`,ask:'How would your audience say that to a friend?',acts:['edit']};
  if(m=t.match(RX.feel))return{id:n.id,why:q+'.',ask:`${cap(m[4])} about what?`,acts:['edit']};
  if(n.sure&&(m=t.match(RX.unsure)))return{id:n.id,why:`${q}. You’ve marked it as evidence, but “${m[0].toLowerCase()}” sounds like a guess.`,ask:'Has someone told you this, or is it a hunch?',acts:['hunch']};
- if(m=t.match(RX.every))return{id:n.id,why:`${q}.`,ask:'Is that true for all of them, or just some?',acts:['edit']};
+ if(m=t.match(RX.every))return{id:n.id,why:`${q}.`,ask:'Is that true for all of your audience, or just some?',acts:['edit']};
  if(w<3)return{id:n.id,why:q+'. That could mean a few things.',ask:`Can you say a bit more about “${short(low(t))}”?`,acts:['edit']};
  const ev=l.filter(x=>x.sure).length;
- if(l.length>=2&&!ev&&!warnedEmpty['h'+n.step]){warnedEmpty['h'+n.step]=1;return{why:`Everything in ${STEPS.find(s=>s.id===n.step).name.toLowerCase()} is a hunch so far.`,ask:'Has anyone heard someone say this, or seen it happen?',acts:[]}}
+ if(l.length>=2&&!ev&&!warnedEmpty['h'+n.step]){warnedEmpty['h'+n.step]=1;return{id:n.id,why:`Everything in ${STEPS.find(s=>s.id===n.step).name.toLowerCase()} is a hunch so far.`,ask:'Has anyone heard someone say this, or seen it happen?',acts:[]}}
  if(!calm&&n.step==='feelings'&&l.length>=2&&!warnedEmpty.mood){const g=l.some(x=>RX.good.test(x.text)),b=l.some(x=>RX.bad.test(x.text));
-  if(b&&!g){warnedEmpty.mood=1;return{why:'These feelings are all hard ones.',ask:'What are they looking forward to?',acts:[]}}
-  if(g&&!b){warnedEmpty.mood=1;return{why:'These feelings are all good ones.',ask:'What are they not telling you?',acts:[]}}}
+  if(b&&!g){warnedEmpty.mood=1;return{id:n.id,why:'These feelings are all hard ones.',ask:'What is your audience looking forward to?',acts:[]}}
+  if(g&&!b){warnedEmpty.mood=1;return{id:n.id,why:'These feelings are all good ones.',ask:'What is your audience not telling you?',acts:[]}}}
  if(n.sure&&!n.src&&!warnedEmpty.src){warnedEmpty.src=1;return{id:n.id,why:q+', with evidence.',ask:'How do we know that?',acts:['src','hunch']}}
- for(const[k,ask]of[['cant','What do they do instead?'],['near',n.step==='influences'?'Does that help them, or make it harder?':'Do the people around them help, or make it harder?'],['who','What do they hope to get from that person?'],['money','What would make it feel worth the cost?'],['time','What gets dropped when they run out of time?']])if(RX[k].test(t)&&!warnedEmpty['r'+k+n.step]){warnedEmpty['r'+k+n.step]=1;return{id:n.id,why:q+'.',ask,acts:[]}}
- if(l.length===2)return{id:n.id,why:q+'.',ask:{goal:'Why does that matter to them?',needs:'What happens if they don’t get that?',actions:'What happens next?',feelings:'What does that look like on a normal day?',influences:'What do they do because of that?',pains:'How do they get round it?'}[n.step],acts:[]};
+ for(const[k,ask]of[['cant','What does your audience do instead?'],['near',n.step==='influences'?'Does that help your audience, or make it harder?':'Do the people around your audience help, or make it harder?'],['who','What does your audience hope to get from that person?'],['money','What would make it feel worth the cost?'],['time','What does your audience drop when time runs out?']])if(RX[k].test(t)&&!warnedEmpty['r'+k+n.step]){warnedEmpty['r'+k+n.step]=1;return{id:n.id,why:q+'.',ask,acts:[]}}
+ if(l.length===2)return{id:n.id,why:q+'.',ask:{goal:'Why does that matter to your audience?',needs:'What happens if your audience doesn’t get that?',actions:'What happens next?',feelings:'What does that look like on a normal day?',influences:'What does your audience do because of that?',pains:'How does your audience get round it?'}[n.step],acts:[]};
  return null}
 
 /* ---------- The print ---------- */
 /* Claude writes the follow-up if the leader has turned that on. If it can't, or it takes too long, the rules above do the job */
 let aiTurn=0;
-function ponder(n){const turn=++aiTurn,m=meta();if(!(SM&&host()&&m.ai))return follow(n);
+function ponder(n){if(n.re)return null;const turn=++aiTurn,m=meta();if(!(SM&&host()&&m.ai))return follow(n);
  const s=STEPS.find(x=>x.id===n.step),q=`${n.by&&person(n.by)?person(n.by)+' said ':'You said '}“${short(n.text)}”`,A={fix:['idea','keep'],jargon:['edit'],vague:['edit'],check:['hunch'],deeper:[]},stop=new AbortController();
  const data={audience:m.audience,trying_to:m.doing,topic:s.name,question_asked:m.qs?.[n.step]?.text||'',notes_so_far:notes(n.step).filter(x=>x.id!==n.id).slice(-8).map(x=>x.text),new_note:n.text,marked_as:know(n)};
  const ask=`You help someone lead an empathy mapping session. The group has just added a note about their audience. Write one follow-up question that helps the group understand this audience better.
@@ -380,7 +405,7 @@ function ponder(n){const turn=++aiTurn,m=meta();if(!(SM&&host()&&m.ai))return fo
 Rules:
 - Ask about this note in particular. Use its details.
 - Only ask. Never suggest an answer, a fact or a solution.
-- Ask about the audience, not the organisation.
+- Ask about the audience, not the organisation. Call them “your audience”, not “they”.
 - Use 16 words or fewer, in plain British English, the way you would ask a friend. No dashes.
 - Don't repeat the question they were asked.${m.calm?'\n- This is a sensitive subject. Be gentle, and never push for private details about a real person.':''}
 - If the note is really a solution, ask what problem it solves. kind: "fix".
@@ -520,20 +545,24 @@ let peek=false;const curl=s=>String(s).replace(/'/g,'’');
 const size=t=>t.length>44?'s':t.length>28?'m':'';
 const H1=(t,c='',id='')=>`<div class="h ${size(t)} ${c}"><span aria-hidden="true" ${id?`id="${id}2"`:''}>${esc(t)}</span><h1 tabindex="-1" ${id?`id="${id}"`:''}>${esc(t)}</h1></div>`;
 function show(html,focus){main.innerHTML=html;const f=$('.h',main);if(f&&f.textContent)roll(f);if(focus!==false){const h=$('h1',main);if(h)h.focus({preventScroll:true});scrollTo(0,0)}}
-const MARK=s=>`<i class="k ${s?'':'d'}" aria-hidden="true"></i>`;
-const SRCS={told:'Someone told us',research:'Research',data:'Data',saw:'We saw it'},srcOf=n=>n.sure&&SRCS[n.src]||'',know=n=>n.sure?'evidence'+(srcOf(n)?': '+low(srcOf(n)):''):'hunch';
+const DOT='<i class="dot" aria-hidden="true"></i>',TAG=s=>`<span class="tag ${s?'e':''}">${s?'Evidence':'Hunch'}</span>`;
+const SRCS={told:'Someone told us',research:'Research',data:'Data',saw:'We saw it'},srcOf=n=>n.sure&&SRCS[n.src]||'',know=n=>n.sure?'evidence'+([srcOf(n)&&low(srcOf(n)),refOf(n)].filter(Boolean).map((x,i)=>(i?', ':': ')+x).join('')):'hunch';
 const SRC=(p,v,on)=>`<fieldset class="src" id="${p}-f" ${on?'':'hidden'}><legend>Where did you see or hear this? (optional)</legend>${Object.entries(SRCS).map(([k,t])=>`<label><input type="radio" name="${p}" value="${k}" ${v===k?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>`;
-const SURE=(p,v,later)=>`<fieldset class="two"><legend class="vh">How do you know?</legend><label><input type="radio" name="${p}" value="0" ${v?'':'checked'}>${MARK(0)}Hunch</label><label><input type="radio" name="${p}" value="1" ${v?'checked':''}>${MARK(1)}Evidence</label>${later?`<label><input type="radio" name="${p}" value="later"><i class="k no" aria-hidden="true"></i>Idea</label>`:''}</fieldset>`;
-const noteEl=n=>{const b=n.by&&person(n.by),can=host()||n.by===me.pid;return `<li class="n ${fresh.has(n.id)?'new':''}">${MARK(n.sure)}<span>${esc(n.text)} <span class="vh">(${n.sure?'evidence':'hunch'})</span>${b||srcOf(n)?` <span class="m">${esc([srcOf(n),b].filter(Boolean).join(', '))}</span>`:''}</span>${can?`<button type="button" class="t" data-edit="${n.id}" aria-label="Edit note: ${esc(n.text)}">Edit</button>`:''}</li>`};
+const SURE=(p,v)=>`<fieldset class="two"><legend class="vh">How do you know?</legend><label><input type="radio" name="${p}" value="0" ${v?'':'checked'}>${DOT}Hunch</label><label><input type="radio" name="${p}" value="1" ${v?'checked':''}>${DOT}Evidence</label></fieldset>`;
+/* where to find the evidence: a link, or a few words */
+const isUrl=t=>/^(https?:\/\/|www\.)\S+$/i.test(t),hostOf=t=>t.replace(/^https?:\/\//i,'').replace(/^www\./i,'').split(/[/?#]/)[0];
+const refOf=n=>n.sure&&n.ref||'',refShort=n=>{const f=refOf(n);return isUrl(f)?hostOf(f):f.length>60?f.slice(0,57)+'…':f};
+const refEl=n=>{const f=refOf(n);return !f?'':isUrl(f)?`<a href="${esc(/^www/i.test(f)?'https://'+f:f)}" target="_blank" rel="noopener noreferrer">${esc(hostOf(f))}</a>`:esc(f)};
+const noteEl=n=>{const b=n.by&&person(n.by),can=host()||n.by===me.pid;return `<li class="n ${n.sub?'sub-n':''} ${fresh.has(n.id)?'new':''}"><span>${n.sub?'<span class="vh">Follow-up: </span>':''}${esc(n.text)}<span class="nm">${TAG(n.sure)}${[srcOf(n)&&esc(srcOf(n)),refEl(n),b&&esc(b)].filter(Boolean).map(x=>`<span class="m">${x}</span>`).join('')}</span></span>${can?`<button type="button" class="t" data-edit="${n.id}" aria-label="Edit note: ${esc(n.text)}">Edit</button>`:''}</li>`};
 
 /* help for whoever is leading, and what each label means */
 const HELP={lead:['How to lead a session',()=>{const m=store&&meta(),who=m?low(m.audience):'the people you want to reach';return `<p>You don’t need to have done this before. The tool asks the questions. Your job is to keep people talking.</p>
 <h3>Before you start</h3><ul><li>Allow an hour.</li><li>Pick one group of people who are trying to do one thing.</li><li>Invite up to 6 people. Include someone who talks to this audience every week.</li><li>Ask everyone to bring things they’ve seen or heard, such as emails, call notes or survey answers. Leave out names and private details.</li><li>Click through “See an example” so you know where you’ll end up.</li></ul>
 <h3>Read this out to start</h3><p class="say">“We’re going to spend some time thinking about ${esc(who)}. I’ll ask 6 questions. ${CLAUDE||up?'Add your own notes, or say them and I’ll type.':'Tell me what you think and I’ll type it in.'} If you know something, tell us how you know. If you’re guessing, that’s fine, just say so.”</p>
 <h3>Rough timings</h3><ul><li>Getting everyone in: 5 minutes</li><li>The 6 questions: 5 minutes each</li><li>Deciding what to do: 15 minutes</li><li>Looking at the map together: 5 minutes</li></ul>
-<h3>If you get stuck</h3><dl><dt>It goes quiet</dt><dd>Wait a few seconds. Then open “Stuck?” and choose “Ask another way” or “What if?”.</dd><dt>It’s a sensitive subject</dt><dd>Turn on the calm version before you start. Let people pass on a question.</dd><dt>One person does all the talking</dt><dd>Open “Stuck?” and choose “Ask someone else”. The tool picks the next person for you.</dd><dt>People disagree</dt><dd>Add both notes as hunches. You can check them later.</dd><dt>Someone jumps to a fix</dt><dd>Type it in and choose “Idea”. Then go back to the question.</dd><dt>You close the page by accident</dt><dd>Open it again in the same browser. Your map will still be here.</dd><dt>You’re not sure when to move on</dt><dd>Aim for about 3 notes. Move on sooner if people start repeating themselves.</dd></dl>
+<h3>If you get stuck</h3><dl><dt>It goes quiet</dt><dd>Wait a few seconds. Then open “Stuck?” and choose “Ask another way” or “What if?”.</dd><dt>It’s a sensitive subject</dt><dd>Turn on the calm version before you start. Let people pass on a question.</dd><dt>One person does all the talking</dt><dd>Ask someone else by name what they think.</dd><dt>People disagree</dt><dd>Add both notes as hunches. You can check them later.</dd><dt>Someone jumps to a fix</dt><dd>Ask them to hold on to it. The tool asks for ideas at the end of each question.</dd><dt>You close the page by accident</dt><dd>Open it again in the same browser. Your map will still be here.</dd><dt>You’re not sure when to move on</dt><dd>Aim for about 3 notes. Move on sooner if people start repeating themselves.</dd></dl>
 <h3>To finish</h3><ul><li>Use the last step to turn notes into decisions. 3 good ones are plenty.</li><li>Go through the hunches and agree how you’ll check each one.</li><li>Save the poster and send it to everyone.</li></ul>`}],
-keys:['What the buttons do',()=>`<dl><dt>Hunch</dt><dd>You think it’s true, but you haven’t checked.${calm?'':' It prints in one colour.'}</dd><dt>Evidence</dt><dd>You’ve seen it happen, or heard someone say it. You can add where it came from.${calm?'':' It prints in full colour.'}</dd><dt>Add to map</dt><dd>Adds your note to the map.${calm?'':' The first note on each question prints a part of the shoe.'}</dd><dt>Idea</dt><dd>Keeps an idea or a fix for the end, so it doesn’t take over.</dd>${host()?'<dt>Ask another way</dt><dd>Gives you a different question on the same topic.</dd><dt>What if?</dt><dd>Changes their day, to help you spot something new.</dd><dt>Ask someone else</dt><dd>Picks another person to answer. You’ll see it when 2 or more people are in the session.</dd>':''}<dt>See the map</dt><dd>Shows all the notes so far. You can come straight back.</dd></dl>`]};
+keys:['What the buttons do',()=>`<dl><dt>Hunch</dt><dd>You think it’s true, but you haven’t checked.${calm?'':' It prints in one colour.'}</dd><dt>Evidence</dt><dd>You’ve seen it happen, or heard someone say it. You can add where it came from.${calm?'':' It prints in full colour.'}</dd><dt>Add to map</dt><dd>Adds your note to the map.${calm?'':' The first note on each question prints a part of the shoe.'}</dd><dt>Answer this</dt><dd>Links your next note to the one it follows up.</dd>${host()?'<dt>Ask another way</dt><dd>Gives you a different question on the same topic.</dd><dt>What if?</dt><dd>Changes your audience’s day, to help you spot something new.</dd><dt>Ask everyone this</dt><dd>Shows a follow-up on every screen. It goes back to the main question once someone answers.</dd>':''}<dt>See the map</dt><dd>Shows all the notes so far. You can come straight back.</dd></dl>`]};
 const X='<div class="xb"><button type="button" class="x" data-x aria-label="Close"></button></div>';
 const shut=()=>{const e=new Event('cancel',{cancelable:true});dlg.dispatchEvent(e);if(!e.defaultPrevented)dlg.close()};
 /* a click outside closes a pop-up, unless there's a note in it that you could lose */
@@ -546,15 +575,15 @@ addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-g
 function start(focus){view='start';me=null;const h=(location.hash||'').slice(1).toUpperCase();
  show(`<div class="col">${H1('Walk a mile')}<p class="by">An empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a>.</p><p class="lede">Answer 6 questions about your audience together, then decide what to do. Each answer prints part of the shoe.</p>
 <div class="pick"><button type="button" class="b" id="eg2">See an example</button><button type="button" class="b alt2" id="open">Start a map</button></div>
-<form id="f" class="yel" style="margin-top:auto" novalidate><label for="aud">We’re making a map for</label><input class="big" type="text" id="aud" autocomplete="off" maxlength="90" placeholder="Adults who can’t swim" aria-describedby="aud-e"><p class="err" id="aud-e"></p>
-<label for="doing" style="display:block;margin-top:14px">They’re trying to</label><input class="big" type="text" id="doing" autocomplete="off" maxlength="120" placeholder="find swimming lessons" aria-describedby="doing-e"><p class="err" id="doing-e"></p>
+<form id="f" class="yel" style="margin-top:auto" novalidate><label for="aud">Who is your audience?</label><input class="big" type="text" id="aud" autocomplete="off" maxlength="90" placeholder="Adults who can’t swim" aria-describedby="aud-e"><p class="err" id="aud-e"></p>
+<label for="doing" style="display:block;margin-top:14px">What are they trying to do?</label><input class="big" type="text" id="doing" autocomplete="off" maxlength="120" placeholder="find swimming lessons" aria-describedby="doing-e"><p class="err" id="doing-e"></p>
 <div class="r" style="margin-top:14px"><button class="b">Start the map</button><button type="button" class="t" id="eg">See an example</button></div><p class="on" id="on"></p></form><section id="carry" hidden></section></div>`,focus);dress();joinForm(h);walkSoon();
  if(!up)svcReady.then(u=>{if(u&&view==='start'){joinForm(h);dress()}});
  document.body.classList.remove('form-on');$('#set').open=CLAUDE&&isCode(h);
  $('#eg2').onclick=()=>$('#eg').click();$('#open').onclick=()=>{document.body.classList.add('form-on');ink();$('#aud').focus()};
  $('#aud').onblur=()=>{const v=$('#aud').value;$('#aud-e').textContent=/\b(everyone|everybody|general public|the public|all (people|users|customers)|anyone)\b/i.test(v)?'That’s a big crowd. Can you narrow it down? You can still carry on.':''};
  $('#f').onsubmit=async e=>{e.preventDefault();const a=$('#aud'),d=$('#doing');
-  $('#aud-e').textContent=a.value.trim()?'':'Enter who the map is for';$('#doing-e').textContent=d.value.trim()?'':'Enter what they’re trying to do';
+  $('#aud-e').textContent=a.value.trim()?'':'Enter your audience';$('#doing-e').textContent=d.value.trim()?'':'Enter what they’re trying to do';
   for(const i of[a,d])i.setAttribute('aria-invalid',!i.value.trim());if(!a.value.trim())return a.focus();if(!d.value.trim())return d.focus();
   await create({audience:a.value.trim(),doing:d.value.trim(),view:'invite'})};
  $('#eg').onclick=()=>create(EG.meta,EG)}
@@ -568,9 +597,9 @@ async function create(m,eg){const b=$('#f .b');b.textContent='Starting…';
  tidy();me={code,role:'host',pid:uid(),db:!!(on||DB&&!eg),...(on?{key:on.key,live:true}:{})};ls.set('emb-me',me);fu=null;warnedEmpty={};
  store=new Store(code,on?new Live(me):me.db?DB:null,changed);store.ready=true;
  store.put('meta',{type:'meta',at:Date.now(),step:0,...m,...(eg?{}:{ink:pickInk()}),...(!eg&&HEAVY.test(m.audience+' '+m.doing)?{calm:true,auto:true}:{})});
- if(eg){eg.dos.forEach(([k,t,n,w],i)=>{const x=eg.notes[n];store.put('d'+i,{type:'do',kind:k,text:t,who:w,note:'n'+n,nt:x[1],hunch:!x[2],by:'',at:i})});eg.notes.forEach(([s,t,k,f],i)=>store.put('n'+i,{type:'note',step:s,text:t,sure:k,src:f||'',by:'',at:i}));eg.ideas.forEach((t,i)=>store.put('i'+i,{type:'idea',text:t,at:i}))}
+ if(eg){eg.dos.forEach(([k,t,n,w],i)=>{const x=eg.notes[n];store.put('d'+i,{type:'do',kind:k,text:t,who:w,note:'n'+n,nt:x[1],hunch:!x[2],by:'',at:i})});eg.notes.forEach(([s,t,k,f,g],i)=>store.put('n'+i,{type:'note',step:s,text:t,sure:k,src:f||'',ref:g||'',by:'',at:i}));eg.ideas.forEach((t,i)=>store.put('i'+i,{type:'idea',text:t,at:i}))}
  route()}
-const EG={meta:{audience:'Adults who can’t swim',doing:'Find swimming lessons',view:'box',eg:true,checks:{n1:'Ask 5 adult beginners',n3:'Look at the website analytics'}},notes:[['goal','Get in the sea with their grandchildren this summer',true,'told'],['needs','Will I be the only beginner?',false],['needs','What do I wear and bring?',true,'told'],['actions','Search for lessons late at night',false],['actions','Rang once and hung up on hold',true,'data'],['feelings','Embarrassed that their grandchildren swim better than they do',true,'research'],['feelings','Dread the changing room more than the water',false],['influences','A partner who swims every week',true,'research'],['influences','A bad school lesson when they were 9',false],['pains','The timetable only says “Level 1”',true,'saw'],['pains','Every photo shows children or athletes',false]],dos:[['change','“Level 1” on the timetable to “Never swum before”',9,'Sam'],['add','a photo of the kit you need to the beginners’ page',2,'Priya'],['check','if people worry about being the only beginner',1,'Jo']],ideas:['Film the walk from the front door to the pool','Run an adults-only beginner session']};
+const EG={meta:{audience:'Adults who can’t swim',doing:'Find swimming lessons',view:'box',eg:true,checks:{n1:'Ask 5 adult beginners',n3:'Look at the website analytics'}},notes:[['goal','Get in the sea with their grandchildren this summer',true,'told'],['needs','Will I be the only beginner?',false],['needs','What do I wear and bring?',true,'told'],['actions','Search for lessons late at night',false],['actions','Rang once and hung up on hold',true,'data'],['feelings','Embarrassed that their grandchildren swim better than they do',true,'research','Member survey, question 4'],['feelings','Dread the changing room more than the water',false],['influences','A partner who swims every week',true,'research'],['influences','A bad school lesson when they were 9',false],['pains','The timetable only says “Level 1”',true,'saw'],['pains','Every photo shows children or athletes',false]],dos:[['change','“Level 1” on the timetable to “Never swum before”',9,'Sam'],['add','a photo of the kit you need to the beginners’ page',2,'Priya'],['check','if people worry about being the only beginner',1,'Jo']],ideas:['Film the walk from the front door to the pool','Run an adults-only beginner session']};
 
 
 async function join(code){const er=t=>{const e=$('#code-e');if(e)e.textContent=t};
@@ -585,8 +614,8 @@ function joinName(who){tidy();$('#set').open=false;view='name';me=who;if(me.live
   store.put(me.pid,{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim()});ls.set('emb-me',me);view=null;route()}}
 
 function invite(){view='invite';const s=!!store.db,url=location.href.split('#')[0]+'#'+me.code;
- if(!host()){show(`<div class="col">${H1('You’re in')}<p class="lede">We’re making a map for ${esc(low(meta().audience))}. The first question will appear here when everyone’s ready.</p></div>`);dress();return}
- $('#set').open=false;show(`<div class="col">${H1(s?'Bring everyone in':'Who’s in the room?','m')}${s?`<p class="lede">${me.live?'Send people the guest link, or ask them to open “Settings” on this page and type in this code.':'Ask people to open “Settings” in this tool and type in this code.'}</p><div class="h code${LEN>4?' six':''}"><span aria-hidden="true">${me.code}</span><p aria-label="Code: ${me.code.split('').join(' ')}" role="img" style="position:relative;z-index:1;mix-blend-mode:multiply">${me.code}</p></div>`:`<p class="lede">Add names and the tool will take turns asking people. You’ll type the notes for everyone.</p>`}
+ if(!host()){show(`<div class="col">${H1('You’re in')}<p class="lede">Your audience: ${esc(low(meta().audience))}. The first question will appear here when everyone’s ready.</p></div>`);dress();return}
+ $('#set').open=false;show(`<div class="col">${H1(s?'Bring everyone in':'Who’s in the room?','m')}${s?`<p class="lede">${me.live?'Send people the guest link, or ask them to open “Settings” on this page and type in this code.':'Ask people to open “Settings” in this tool and type in this code.'}</p><div class="h code${LEN>4?' six':''}"><span aria-hidden="true">${me.code}</span><p aria-label="Code: ${me.code.split('').join(' ')}" role="img" style="position:relative;z-index:1;mix-blend-mode:multiply">${me.code}</p></div>`:`<p class="lede">Add names and they’ll go on the poster. You’ll type the notes for everyone.</p>`}
 <div class="r"><button type="button" class="b" id="go">Ask the first question</button>${me.live?'<button type="button" class="t" id="cp">Copy the guest link</button>':''}</div>
 <h2 class="vh">Who’s here</h2><ul class="ppl" id="ppl" style="width:min(100%,46rem)"></ul>
 <section class="back"><p>If you close this page, open it again in this browser and your map will still be here.</p>${LINK()}</section>
@@ -602,24 +631,30 @@ function opts(){const o=$('#opt'),m=meta();if(!o||!m)return;
  $('#oc').onchange=e=>{const c=e.target.checked;setMeta({calm:c,auto:false});$('#why')?.remove();$('#shoe');paint();say('Calm version '+(c?'on':'off'))};if($('#oa'))$('#oa').onchange=e=>{setMeta({ai:e.target.checked});say('Claude follow-ups '+(e.target.checked?'on':'off'))}}
 
 function stepView(){view='step';const h=host();
- show(`<div class="col"><div class="prog"><nav aria-label="Questions"><ol id="steps"></ol></nav><p id="sh"></p></div>${H1('','','q')}<p id="hey" hidden></p>
-<form id="f" class="yel" novalidate><label for="n" class="vh" id="nl"></label><textarea class="big" id="n" maxlength="280" rows="1" aria-describedby="n-e"></textarea><p class="err" id="n-e"></p><div class="r sp" style="margin-top:10px">${SURE('sure',0,1)}${SRC('src','',0)}<button class="b" id="put"></button></div></form>
-<p id="hint"></p>${h?`<details id="stuck"><summary>Stuck?</summary><div class="r"><button type="button" class="t" id="more">Ask another way</button><button type="button" class="t" id="tw">What if?</button><button type="button" class="t" id="sw">Ask someone else</button><button type="button" class="t" data-g="keys">What do the buttons do?</button></div></details>`:'<button type="button" class="t help1" data-g="keys">What do the buttons do?</button>'}<div id="fu"></div><ul id="got" style="width:min(100%,46rem)"></ul>
+ show(`<div class="col"><div class="prog"><nav aria-label="Questions"><ol id="steps"></ol></nav><p id="sh"></p></div>${H1('','','q')}<div id="hey" class="re" hidden></div>
+<form id="f" class="yel" novalidate><label for="n" class="vh" id="nl"></label><textarea class="big" id="n" maxlength="280" rows="1" aria-describedby="n-e"></textarea><p class="err" id="n-e"></p><div class="r sp" style="margin-top:10px">${SURE('sure',0)}${SRC('src','',0)}<button class="b" id="put">Add to map</button></div></form>
+<p id="hint"></p>${h?`<details id="stuck"><summary>Stuck?</summary><div class="r"><button type="button" class="t" id="more">Ask another way</button><button type="button" class="t" id="tw">What if?</button><button type="button" class="t" data-g="keys">What do the buttons do?</button></div></details>`:'<div class="r"><button type="button" class="t" id="gi">Add an idea</button><button type="button" class="t help1" data-g="keys">What do the buttons do?</button></div>'}<div id="fu"></div><ul id="got" style="width:min(100%,46rem)"></ul>
 <div class="bar${h?' on':''}" style="margin-top:auto"><div class="r">${h?'<button type="button" class="t" id="bk">Back</button>':''}<button type="button" class="t" id="pk">See the map</button></div>${h?'<p id="cue"></p><button type="button" class="b" id="nx" aria-describedby="cue"></button>':''}</div></div>`);
- const later=()=>$('[name=sure]:checked').value==='later',lab=()=>{$('#put').textContent=later()?'Save it':'Add to map';$('#src-f').hidden=$('[name=sure]:checked').value!=='1'};lab();$$('[name=sure]').forEach(i=>i.onchange=lab);$('#f').onsubmit=e=>{e.preventDefault();add(later());lab()};$('#pk').onclick=()=>{peek=true;route()};
+re=null;draft=undefined;$$('[name=sure]').forEach(i=>i.onchange=()=>$('#src-f').hidden=$('[name=sure]:checked').value!=='1');$('#f').onsubmit=e=>{e.preventDefault();add()};if($('#gi'))$('#gi').onclick=()=>thoughts();
+ $('#n').oninput=()=>{if(!$('#n').value)draft=undefined;else if(draft===undefined)draft=nowRe()};$('#pk').onclick=()=>{peek=true;route()};
  $('#n').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}};
- if(h){$('#more').onclick=()=>nextQ();$('#tw').onclick=twist;$('#sw').onclick=()=>{const m=meta(),q=m.qs[step().id],w=chooseWho();setMeta({qs:{...m.qs,[step().id]:{...q,who:w}}});paint();say(person(w)+', what do you think?')};
+ if(h){$('#more').onclick=()=>nextQ();$('#tw').onclick=twist;
   $('#bk').onclick=()=>{meta().step?goStep(meta().step-1):(setMeta({view:'invite'}),route())};$('#nx').onclick=next}
  paint();$('h1',main).focus({preventScroll:true})}
 
-function add(idea){const i=$('#n'),t=i.value.trim().replace(/\s+/g,' ');if(!t){$('#n-e').textContent=idea?'Enter an idea first':'Enter a note first';return i.focus()}$('#n-e').textContent='';
- let spot;const id=uid(),by=host()?'':me.pid,s=step();
- if(idea){store.put(id,{type:'idea',text:t,by,at:Date.now()});toast('Idea saved for the end')}
- else{const first=!notes(s.id).length;spot=i.getBoundingClientRect();flight=move?.52:0;fresh.add(id);store.put(id,{type:'note',step:s.id,text:t,sure:$('[name=sure]:checked').value==='1',src:$('[name=sure]:checked').value==='1'&&$('[name=src]:checked')?.value||'',by,at:Date.now()});fu=ponder({id,...store.items.get(id)});say('Note added to '+s.name+'.'+(first&&!calm?` The ${s.part} is printing.`:'')+(fu?' Follow-up: '+fu.ask:''))}
- i.value='';$('[name=sure][value="0"]').checked=true;$$('[name=src]').forEach(x=>x.checked=false);$('#src-f').hidden=true;i.focus();paint();if(flight){const f=flight;flight=0;fly(t,spot,s.id)}}
-function goStep(i){fu=null;aiTurn++;setMeta({step:i});if(!meta().qs?.[STEPS[i].id])nextQ(true);paint();const h=$('h1',main);h.tabIndex=-1;h.focus({preventScroll:true});scrollTo({top:0})}
+function add(){const i=$('#n'),t=i.value.trim().replace(/\s+/g,' ');if(!t){$('#n-e').textContent='Enter a note first';return i.focus()}$('#n-e').textContent='';
+ const id=uid(),by=host()?'':me.pid,s=step(),sure=$('[name=sure]:checked').value==='1',r=target(),first=!notes(s.id).length,spot=i.getBoundingClientRect(),v={type:'note',step:s.id,text:t,sure,src:sure&&$('[name=src]:checked')?.value||'',by,at:Date.now(),...(r?{re:rootOf(r.id)}:{})};
+ flight=move?.52:0;fresh.add(id);store.put(id,v);fu=ponder({id,...v});settle(v);say((r?'Answer added':'Note added to '+s.name)+'.'+(first&&!calm?` The ${s.part} is printing.`:'')+(fu?' Follow-up: '+fu.ask:''));
+ re=null;draft=undefined;i.value='';$('[name=sure][value="0"]').checked=true;$$('[name=src]').forEach(x=>x.checked=false);$('#src-f').hidden=true;i.focus();paint();if(flight){const f=flight;flight=0;fly(t,spot,s.id)}}
+/* ideas get their own moment, so they don't get mixed up with what people know */
+function thoughts(then){dlg.setAttribute('aria-labelledby','dh');dlg.innerHTML=`${X}<form novalidate style="display:grid;gap:16px"><h2 id="dh" style="margin:0">Any other thoughts or ideas?</h2><div><label class="f" for="it">Put each one on a new line. We’ll keep them for the end.</label><textarea class="box" id="it" maxlength="1200" rows="5"></textarea></div><div class="r"><button class="b">${then?'Save and carry on':'Save'}</button>${then?'<button type="button" class="t" id="isk">Nothing to add</button>':''}</div></form>`;
+ dlg.oncancel=null;const go=()=>{dlg.close();then?then():$('#n')?.focus()};
+ $('form',dlg).onsubmit=e=>{e.preventDefault();const l=$('#it').value.split(/\n+/).map(x=>x.trim().replace(/\s+/g,' ').slice(0,280)).filter(Boolean);l.forEach((text,k)=>store.put(uid(),{type:'idea',text,by:host()?'':me.pid,at:Date.now()+k}));go();if(l.length){paint();toast(l.length===1?'Idea saved for the end':l.length+' ideas saved for the end')}};
+ if($('#isk'))$('#isk').onclick=go;dlg.showModal();$('#it').focus()}
+function goStep(i){fu=null;re=null;draft=undefined;aiTurn++;setMeta({step:i});if(!meta().qs?.[STEPS[i].id])nextQ(true);paint();const h=$('h1',main);h.tabIndex=-1;h.focus({preventScroll:true});scrollTo({top:0})}
 function next(){const s=step();
  if(!notes(s.id).length&&!warnedEmpty['e'+s.id]){warnedEmpty['e'+s.id]=1;fu={why:`There’s nothing in ${s.name.toLowerCase()} yet${calm?'':`, so the print will be missing its ${s.part}`}.`,ask:'Is there nothing to say here, or do we just not know?',acts:['skip']};paint();say(fu.why+' '+fu.ask);$('#fu button')?.focus();return}
+ if(notes(s.id).length&&!warnedEmpty['i'+s.id]){warnedEmpty['i'+s.id]=1;return thoughts(next)}
  if(meta().step<5)goStep(meta().step+1);else{fu=null;aiTurn++;setMeta({view:notes().length?'plan':'box'});route()}}
 
 
@@ -628,16 +663,17 @@ function paint(){const m=meta();if(!m)return;dress();
  if(view==='invite'&&host()){const p=all('person');$('#ppl').innerHTML=p.length?p.map(x=>`<li><span><b>${esc(x.name)}</b> ${esc(x.job||'')}</span><button type="button" class="t" data-rm="${x.id}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')+(p.length>6?'<li>That’s a big group. It works best with 5 or 6, so everyone gets a say.</li>':''):`<li>No one’s here yet. You can start on your own.</li>`}
  if(view==='step'){const s=step(),q=m.qs?.[s.id]||{text:'',label:''},b=built();
   const keep=document.activeElement&&document.activeElement.dataset.step;
-  $('#steps').innerHTML=STEPS.map((x,i)=>{const t=host()?'button':'span';return `<li><${t} ${host()?'type="button"':''} data-step="${i}" ${i===m.step?'aria-current="step"':''}><i class="k ${b[i]?'':'no'}" aria-hidden="true"></i><span class="vh">${x.name}</span>${b[i]?`<span class="vh">, ${calm?'has notes':'printed'}</span>`:''}</${t}></li>`}).join('');
+  $('#steps').innerHTML=STEPS.map((x,i)=>{const t=host()?'button':'span';return `<li><${t} ${host()?'type="button"':''} data-step="${i}" ${i===m.step?'aria-current="step"':''}><i class="num ${b[i]?'on':''}" aria-hidden="true">${i+1}</i><span class="vh">${x.name}</span>${b[i]?`<span class="vh">, ${calm?'has notes':'printed'}</span>`:''}</${t}></li>`}).join('');
   if(keep!=null)$(`[data-step="${keep}"]`)?.focus();
-  const w=q.who&&person(q.who);$('#sh').textContent=`${m.step+1} of 6: ${s.name.toLowerCase()}, ${s.is}`;$('#hey').textContent=w?w+', what do you think?':'';$('#hey').hidden=!w;
+  $('#sh').innerHTML=`<b>${m.step+1} of 6: ${s.name.toLowerCase()}</b> <span>Your audience: ${esc(low(m.audience))}. Trying to: ${esc(low(m.doing))}.</span>`;
+  const g=target(),gn=g&&store.items.get(g.id);$('#hey').hidden=!gn;const hk=gn?g.id+gn.text+(g.ask||'')+q.text:'';if($('#hey').dataset.k!==hk){$('#hey').dataset.k=hk;$('#hey').innerHTML=gn?`<p>Following up on ${gn.by&&person(gn.by)?esc(person(gn.by))+'’s':'this'} ${gn.sure?'evidence':'hunch'}</p><p class="rq">${esc(curl('“'+gn.text+'”'))}</p>${g.ask&&g.ask!==q.text?`<p>${esc(curl(g.ask))}</p>`:''}${!g.all||host()?`<button type="button" class="t" data-fu="${g.all?'main':'un'}">${g.all?'Back to the main question':'Cancel'}</button>`:''}`:''}
   const T=curl(q.text),Q=$('#q');if(Q.textContent!==T){Q.textContent=$('#q2').textContent=T;Q.parentNode.className='h '+size(T);roll(Q.parentNode)}
-  const nm=s.name.toLowerCase();$('#nl').textContent='Add a note about their '+nm;$('#n').placeholder='Type a note';
-  const L={idea:'Save it as an idea',keep:'Keep it as a note',edit:'Change the note',hunch:'It’s more of a hunch',src:'Say where it came from',skip:'Move on anyway'};
+  const nm=s.name.toLowerCase();$('#nl').textContent=gn?'Add your answer':'Add a note about '+nm;$('#n').placeholder=gn?'Type your answer':'Type a note';
+  const L={idea:'Save it as an idea',keep:'Keep it as a note',edit:'Change the note',hunch:'It’s more of a hunch',src:'Say where it came from',skip:'Move on anyway',ans:'Answer this'};
   if(fu&&fu.id&&!store.items.get(fu.id))fu=null;const key=fu?fu.why+fu.ask:'';
-  if($('#fu').dataset.k!==key){$('#fu').dataset.k=key;$('#fu').innerHTML=fu?`<section class="fu" aria-label="Follow-up"><p>${esc(curl(fu.why))}</p><p class="q2">${esc(curl(fu.ask))}</p><div class="r">${host()&&!fu.acts.includes('skip')?'<button type="button" class="t" data-fu="ask">Ask everyone this</button>':''}${fu.acts.map(a=>`<button type="button" class="t" data-fu="${a}">${L[a]}</button>`).join('')}<button type="button" class="t" data-fu="x">Dismiss</button></div></section>`:''}
-  const l=notes(s.id),ic=all('idea').length;$('#got').innerHTML=l.slice().reverse().map(noteEl).join('')+(ic?`<li class="sub">${ic} ${ic===1?'idea':'ideas'} saved for later</li>`:'');
-  if(host()){$('#nx').textContent=m.step<5?'Next: '+STEPS[m.step+1].name.toLowerCase():'Next: decisions';$('#sw').hidden=all('person').length<2;const c=l.length;$('#cue').textContent=c<3?'':'Ready to move on?'}
+  if($('#fu').dataset.k!==key){$('#fu').dataset.k=key;$('#fu').innerHTML=fu?`<section class="fu" aria-label="Follow-up"><p>${esc(curl(fu.why))}</p><p class="q2">${esc(curl(fu.ask))}</p><div class="r">${host()&&!fu.acts.includes('skip')?'<button type="button" class="t" data-fu="ask">Ask everyone this</button>':''}${(fu.id?['ans',...fu.acts.filter(x=>x!=='ans')]:fu.acts).map(a=>`<button type="button" class="t" data-fu="${a}">${L[a]}</button>`).join('')}<button type="button" class="t" data-fu="x">Dismiss</button></div></section>`:''}
+  const l=notes(s.id),ic=all('idea').length;$('#got').innerHTML=tree(s.id,true).map(noteEl).join('')+(ic?`<li class="sub">${ic} ${ic===1?'idea':'ideas'} saved for later</li>`:'');
+  if(host()){$('#nx').textContent=m.step<5?'Next: '+STEPS[m.step+1].name.toLowerCase():'Next: decisions';const c=l.length;$('#cue').textContent=c<3?'':'Ready to move on?'}
   $('#hint').innerHTML=(notes().length?'':'<b>Hunch:</b> you think it’s true. <b>Evidence:</b> you’ve seen or heard it. '+(calm?'':'Only evidence prints in full colour. ')+'');$('#hint').hidden=!$('#hint').textContent;const st=$('.help1',main);if(st)st.hidden=!!fu}
  if(view==='plan')paintPlan();
  if(view==='box'||view==='peek')paintBox();fresh.clear()}
@@ -646,48 +682,51 @@ function paint(){const m=meta();if(!m)return;dress();
 const KIND={add:['Add','We’ll add'],change:['Change','We’ll change'],cut:['Remove','We’ll remove'],check:['Find out','We’ll find out']};
 const ORDER=['pains','needs','feelings','influences','actions','goal'];
 const planNotes=()=>notes().sort((a,b)=>!!b.sure-!!a.sure||ORDER.indexOf(a.step)-ORDER.indexOf(b.step)||a.at-b.at);
-const planNow=()=>{const l=planNotes();return l.length?l[(meta().pi||0)%l.length]:null};
+const planAt=()=>{const l=planNotes().length;return l?(meta().pi||0)%l:0},planNow=()=>planNotes()[planAt()]||null;
+const dueOf=d=>d.due?'by '+new Date(d.due+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',whoDue=d=>[d.who,dueOf(d)].filter(Boolean).join(', ');
 const doText=d=>`${KIND[d.kind]?KIND[d.kind][1]:'We’ll'} ${low(d.text)}`;
-const doEl=d=>`<li><span><b>${esc(doText(d))}</b>${d.who?` <span class="m">(${esc(d.who)})</span>`:''}${d.nt?`<span class="because">Because: “${esc(d.nt)}”${d.hunch&&d.kind!=='check'?' <b>This is a hunch, so check it first.</b>':''}</span>`:''}</span>${host()||d.by===me.pid?`<button type="button" class="t" data-deld="${d.id}" aria-label="Delete decision: ${esc(d.text)}">Delete</button>`:''}</li>`;
-function planView(){view='plan';const h=host();
- show(`<div class="col"><p id="sh"></p>${H1('','','q')}${h?'<div class="r"><button type="button" class="t" id="more">Pick another note</button></div>':''}
+const doEl=d=>`<li><span><b>${esc(doText(d))}</b>${whoDue(d)?` <span class="m">(${esc(whoDue(d))})</span>`:''}${d.nt?`<span class="because">Because: “${esc(d.nt)}”${d.hunch&&d.kind!=='check'?' <b>This is a hunch, so check it first.</b>':''}</span>`:''}</span>${host()||d.by===me.pid?`<button type="button" class="t" data-deld="${d.id}" aria-label="Delete decision: ${esc(d.text)}">Delete</button>`:''}</li>`;
+function planView(){view='plan';planKey=null;const h=host();
+ show(`<div class="col"><p id="sh"></p>${H1('','','q')}<div id="hey" class="re"></div><div class="r pick-n"><p id="nof"></p>${h?'<button type="button" class="t" id="prev">Previous note</button><button type="button" class="t" id="more">Next note</button>':''}</div>
 <form id="f" class="yel" novalidate><fieldset class="two kinds"><legend class="vh">What kind of decision is it?</legend>${Object.entries(KIND).map(([k,[n]])=>`<label><input type="radio" name="kind" value="${k}"><i class="dot" aria-hidden="true"></i>${n}</label>`).join('')}</fieldset>
-<label for="n" id="nl" class="vh"></label><textarea class="big" id="n" maxlength="200" rows="1" aria-describedby="n-e"></textarea><p class="err" id="n-e"></p><div class="r sp" style="margin-top:10px;align-items:end"><div class="own"><label for="ow">Who will do it? (optional)</label><input type="text" class="big" id="ow" maxlength="40" autocomplete="off"></div><button class="b">Add decision</button></div></form>
+<label for="n" id="nl" class="vh"></label><textarea class="big" id="n" maxlength="200" rows="1" aria-describedby="n-e"></textarea><p class="err" id="n-e"></p><div class="r sp" style="margin-top:10px;align-items:end"><div class="own"><label for="ow">Who will do it? (optional)</label><input type="text" class="big" id="ow" maxlength="40" autocomplete="off"></div><div class="own"><label for="du">Due date (optional)</label><input type="date" class="big" id="du"></div><button class="b">Add decision</button></div></form>
 <ul id="got" class="dos" style="width:min(100%,46rem)"></ul>
 <div class="bar${h?' on':''}" style="margin-top:auto"><div class="r">${h?'<button type="button" class="t" id="bk">Back</button>':''}<button type="button" class="t" id="pk">See the map</button></div>${h?`<p id="cue"></p><button type="button" class="b" id="nx" aria-describedby="cue">${'See the poster'}</button>`:''}</div></div>`);
  const lead=()=>{$('#nl').textContent=KIND[$('[name=kind]:checked')?.value||'add'][1]};
  $$('[name=kind]').forEach(i=>i.onchange=lead);
  $('#f').onsubmit=e=>{e.preventDefault();const i=$('#n'),t=i.value.trim().replace(/\s+/g,' ').replace(/^we(['’]ll| will) (add|change|remove|find out)\s+/i,'');if(!t){$('#n-e').textContent='Enter what you’ll do first';return i.focus()}$('#n-e').textContent='';
-  const n=planNow();store.put(uid(),{type:'do',kind:$('[name=kind]:checked').value,text:t,who:$('#ow').value.trim(),note:n?n.id:'',nt:n?short(n.text):'',hunch:!!(n&&!n.sure),by:host()?'':me.pid,at:Date.now()});i.value=$('#ow').value='';i.focus();paint();say('Decision added')};
+  const n=planNow();store.put(uid(),{type:'do',kind:$('[name=kind]:checked').value,text:t,who:$('#ow').value.trim(),due:$('#du').value||'',note:n?n.id:'',nt:n?short(n.text):'',hunch:!!(n&&!n.sure),by:host()?'':me.pid,at:Date.now()});i.value=$('#ow').value=$('#du').value='';i.focus();paint();say('Decision added')};
  $('#n').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#f').requestSubmit()}};
  $('#pk').onclick=()=>{peek=true;route()};
- if(h){$('#more').onclick=()=>{setMeta({pi:((meta().pi||0)+1)%planNotes().length});paint();say($('#q').textContent)};$('#bk').onclick=()=>{setMeta({view:'step',step:5});if(!meta().qs?.[step().id])nextQ(true);route()};$('#nx').onclick=()=>{setMeta({view:'box'});route()}}
+ if(h){const mv=k=>()=>{const l=planNotes().length;setMeta({pi:(planAt()+k+l)%l});paint();say($('#nof').textContent+' '+planNow().text)};$('#more').onclick=mv(1);$('#prev').onclick=mv(-1);$('#bk').onclick=()=>{setMeta({view:'step',step:5});if(!meta().qs?.[step().id])nextQ(true);route()};$('#nx').onclick=()=>{setMeta({view:'box'});route()}}
  paint();$('h1',main).focus({preventScroll:true})}
 let planKey;
-function paintPlan(){const n=planNow(),d=all('do');if(!n)return;const s=STEPS.find(x=>x.id===n.step),T=n.sure?`“${curl(short(n.text))}” What will you change because of this?`:`“${curl(short(n.text))}” How will you find out if that’s true?`,Q=$('#q');
+function paintPlan(){const n=planNow(),d=all('do');if(!n)return;const s=STEPS.find(x=>x.id===n.step),T=n.sure?'What will you do about this?':'How will you check this?',Q=$('#q'),all_=planNotes(),done=new Set(d.map(x=>x.note));
+ $('#hey').innerHTML=`<p class="rq">${esc(curl('“'+n.text+'”'))}</p><p class="nm">${TAG(n.sure)}<span class="m">${s.name}</span></p>`;
+ const dn=all_.filter(x=>done.has(x.id)).length;$('#nof').innerHTML=`<b>Note ${planAt()+1} of ${all_.length}.</b> ${dn?`${dn} ${dn===1?'has':'have'} a decision.`:''}`;
  $('#sh').textContent='Last step: decisions';
- if(Q.textContent!==T){Q.textContent=$('#q2').textContent=T;Q.parentNode.className='h s';roll(Q.parentNode);const k=$(`[name=kind][value=${n.sure?'add':'check'}]`);k.checked=true;k.onchange()}
+ if(Q.textContent!==T){Q.textContent=$('#q2').textContent=T;Q.parentNode.className='h s';roll(Q.parentNode)}
+ if(planKey!==n.id){planKey=n.id;const k=$(`[name=kind][value=${n.sure?'add':'check'}]`);k.checked=true;k.onchange()}
  $('#n').placeholder=n.sure?'Type what you’ll do':'Type how you’ll check';
- $('#got').innerHTML=d.slice().reverse().map(doEl).join('');if($('#more'))$('#more').hidden=planNotes().length<2;
+ $('#got').innerHTML=d.slice().reverse().map(doEl).join('');if($('#more'))$('#more').hidden=$('#prev').hidden=all_.length<2;
  if($('#cue'))$('#cue').textContent=d.length<3?'':'Ready to finish?'}
 
 function boxView(only){const from=view;view=only?'peek':'box';const h=host(),m=meta();
- show(`<div class="fin">${H1(cap(m.audience))}<p id="bd"></p><p id="dr"></p><div class="r">${only?'<button type="button" class="b" id="bk">Back to the question</button>':`<button type="button" class="b" id="pdf">Save the poster</button>${h?`<button type="button" class="t" id="bk">${notes().length?'Back to decisions':'Back to the questions'}</button>`:''}`}</div></div>
-<div class="map" id="map"><p class="key">${MARK(0)}Hunch ${MARK(1)}Evidence</p><p id="gap"></p>${STEPS.map((s,i)=>`<section class="c${i}"></section>`).join('')}</div>
-${only?'':`<div class="after"><section class="wideb"><h2>What we’ll do</h2><ul id="dos" class="dos"></ul></section><section><h2 id="ch"></h2><p id="cp2" style="margin-bottom:20px"></p><div id="chk"></div></section><section id="lat"><h2>Ideas for later</h2><ul class="ideas" id="ideas"></ul></section></div>
-<section class="last">${h&&!m.eg?`<div class="back"><h2>Come back to this map</h2><p>${me.live?'It’s saved until 30 days after the last change. ':''}Open this page again in this browser to get back to it.</p>${LINK()}</div>`:''}<details class="more"><summary>Before you go: 2 questions to finish on</summary><div class="in two-up"><div><label class="f" for="c1">What surprised you most?</label><textarea class="box" id="c1" maxlength="400"></textarea></div><div><label class="f" for="c2">What would they want you to do first?</label><textarea class="box" id="c2" maxlength="400"></textarea></div></div></details>
-<details class="more"><summary>Other ways to save it</summary><div class="in r" id="saves"></div></details></section>`}`);
+ show(`<div class="fin">${H1(cap(m.audience))}<p id="bd"></p><p id="dr"></p><div class="r">${only?'<button type="button" class="b" id="bk">Back to the question</button>':`<button type="button" class="b" id="pdf">Save the poster</button><button type="button" class="t" id="ways">Other ways to save</button>${h?`<button type="button" class="t" id="bk">${notes().length?'Back to decisions':'Back to the questions'}</button>`:''}`}</div></div>
+<div class="map" id="map"><p id="gap"></p>${STEPS.map((s,i)=>`<section class="c${i}"></section>`).join('')}</div>
+${only?'':`<div class="after"><section class="wideb"><h2>What we’ll do</h2><ul id="dos" class="dos"></ul></section><section id="srcs"><h2>Where the evidence came from</h2><p style="margin-bottom:20px">Paste a link, or say where to find it. For example, “It’s in the Annual Report, page 12”.</p><div id="rf"></div></section><section><h2 id="ch"></h2><p id="cp2" style="margin-bottom:20px"></p><div id="chk"></div></section><section id="lat"><h2>Ideas for later</h2><ul class="ideas" id="ideas"></ul></section></div>
+<section class="last">${h&&!m.eg?`<div class="back"><h2>Come back to this map</h2><p>${me.live?'It’s saved until 30 days after the last change. ':''}Open this page again in this browser to get back to it.</p>${LINK()}</div>`:''}</section><section class="after bye"><div><h2>Before you go</h2><p>2 questions to finish on.</p><label class="f" for="c1">What surprised you most?</label><textarea class="box" id="c1" maxlength="400"></textarea><label class="f" for="c2">What would your audience want you to do first?</label><textarea class="box" id="c2" maxlength="400"></textarea></div><div><h2 id="svh" tabindex="-1">Save your map</h2><p>Keep a copy, or send it to your team.</p><div id="saves"></div></div></section>`}`);
  if(only)$('#bk').onclick=()=>{peek=false;route()};
  else{if(h){$('#bk').onclick=()=>{if(notes().length){setMeta({view:'plan'});return route()}setMeta({view:'step',step:meta().step||0});if(!meta().qs?.[step().id])nextQ(true);route()};}
  let t;const put=()=>{clearTimeout(t);t=setTimeout(()=>meta()&&setMeta({close:{a:$('#c1')?.value||'',b:$('#c2')?.value||''}}),500)};
  for(const i of['#c1','#c2']){$(i).readOnly=!h;if(h)$(i).oninput=put}
  const k=m.close||{};$('#c1').value=k.a||'';$('#c2').value=k.b||'';paintSave()}
  paint();if(!only&&(from==='step'||from==='plan'))stamp(.75);else if(m.eg&&from!=='peek'&&from!=='box')stamp(2.9)}
-let chkKey;
+let chkKey,refKey;
 function paintBox(){const m=meta(),l=notes(),g=l.filter(n=>!n.sure),e=l.length-g.length;
- $('#dr').innerHTML=g.length?`<b>Draft.</b> ${g.length===l.length?'Every note is a hunch.':g.length===1?`1 of ${l.length} notes is a hunch.`:`${g.length} of ${l.length} notes are hunches.`}`:'';const ns=l.filter(n=>n.sure&&!srcOf(n)).length;if(ns)$('#dr').innerHTML+=` ${ns} ${ns===1?'piece of evidence doesn’t':'pieces of evidence don’t'} say where ${ns===1?'it':'they'} came from.`;$('#dr').hidden=!g.length&&!ns;
- $('#bd').textContent=`They’re trying to ${low(m.doing)}. ${g.length?'':`All ${l.length} notes are based on evidence.`}`;
- STEPS.forEach((s,i)=>{const n=notes(s.id);$('#map .c'+i).innerHTML=`<h2>${s.name}</h2>${n.length?`<ul>${n.map(noteEl).join('')}</ul>`:'<p>No notes yet</p>'}`});
+ $('#dr').innerHTML=g.length?`<b>Draft.</b> ${g.length===l.length?'Every note is a hunch.':g.length===1?`1 of ${l.length} notes is a hunch.`:`${g.length} of ${l.length} notes are hunches.`}`:'';const ns=l.filter(n=>n.sure&&!srcOf(n)&&!refOf(n)).length;if(ns)$('#dr').innerHTML+=` ${ns} ${ns===1?'piece of evidence doesn’t':'pieces of evidence don’t'} say where ${ns===1?'it':'they'} came from.`;$('#dr').hidden=!g.length&&!ns;
+ $('#bd').textContent=`Trying to: ${low(m.doing)}. ${g.length?'':`All ${l.length} notes are based on evidence.`}`;
+ STEPS.forEach((s,i)=>{const n=notes(s.id);$('#map .c'+i).innerHTML=`<h2>${s.name}</h2>${n.length?`<ul>${tree(s.id).map(noteEl).join('')}</ul>`:'<p>No notes yet</p>'}`});
  const gaps=STEPS.filter(s=>!notes(s.id).length).length;$('#gap').hidden=!gaps;$('#gap').textContent=`${gaps===1?'1 box is':gaps+' boxes are'} empty. Is there nothing to say, or do you not know yet?`;
  if(view==='peek')return;
  const ds=all('do');$('#dos').innerHTML=ds.length?ds.map(doEl).join(''):'<li>No decisions yet.</li>';
@@ -696,8 +735,12 @@ function paintBox(){const m=meta(),l=notes(),g=l.filter(n=>!n.sure),e=l.length-g
  const key=g.map(n=>n.id+n.text).join('|');
  if(key!==chkKey||!$('#chk').children.length){chkKey=key;$('#chk').innerHTML=g.map(n=>`<div class="chk"><label for="k-${n.id}">${esc(n.text)}<span class="vh">. How will you find out?</span></label><input class="box" type="text" id="k-${n.id}" data-chk="${n.id}" maxlength="120" placeholder="Ask 5 people, check the data" ${host()?'':'readonly'}></div>`).join('')}
  $$('[data-chk]').forEach(i=>{if(i!==document.activeElement)i.value=m.checks?.[i.dataset.chk]||''});
+ const ev=l.filter(n=>n.sure),rk=ev.map(n=>n.id+n.text+srcOf(n)).join('|');$('#srcs').hidden=!ev.length;
+ if(rk!==refKey||(ev.length&&!$('#rf').children.length)){refKey=rk;$('#rf').innerHTML=ev.map(n=>`<div class="chk"><label for="r-${n.id}">${esc(n.text)}${srcOf(n)?` <span class="m">${esc(srcOf(n))}</span>`:''}<span class="vh">. Where can people find this?</span></label><input class="box" type="text" id="r-${n.id}" data-ref="${n.id}" maxlength="500" placeholder="Link or description" autocomplete="off" ${host()||n.by===me.pid?'':'readonly'}></div>`).join('')}
+ $$('[data-ref]').forEach(i=>{if(i!==document.activeElement)i.value=store.items.get(i.dataset.ref)?.ref||''});
  if(!host()){const c=m.close||{};$('#c1').value=c.a||'';$('#c2').value=c.b||''}
  const id=all('idea');$('#ideas').innerHTML=id.map(i=>`<li><span>${esc(i.text)}</span>${host()||i.by===me.pid?`<button type="button" class="t" data-deli="${i.id}" aria-label="Delete idea: ${esc(i.text)}">Delete</button>`:''}</li>`).join('');$('#lat').hidden=!id.length}
+const putRef=i=>{const v=store&&store.items.get(i.dataset.ref),t=i.value.trim();if(v&&(v.ref||'')!==t){store.put(i.dataset.ref,{...v,ref:t});paint()}};let rt;main.addEventListener('input',e=>{const i=e.target;if(i.dataset.ref){clearTimeout(rt);rt=setTimeout(()=>putRef(i),500)}});main.addEventListener('change',e=>{if(e.target.dataset.ref)putRef(e.target)});
 let ct;main.addEventListener('input',e=>{const k=e.target.dataset.chk;if(k&&host()){const v=e.target.value;clearTimeout(ct);ct=setTimeout(()=>meta()&&setMeta({checks:{...(meta().checks||{}),[k]:v}}),400)}});
 main.addEventListener('change',e=>{const k=e.target.dataset.chk;if(k&&host()){clearTimeout(ct);setMeta({checks:{...(meta().checks||{}),[k]:e.target.value}})}});
 
@@ -707,8 +750,11 @@ main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(d.rm){store.del(d.rm);paint();$('#nm').focus();say('Removed')}
  if(d.deld){const v=store.items.get(d.deld);store.del(d.deld);paint();($('#n')||$('h1',main))?.focus({preventScroll:true});toast('Decision deleted',()=>{store.put(d.deld,v);paint()})}
  if(d.deli){const v=store.items.get(d.deli);store.del(d.deli);paint();toast('Idea deleted',()=>{store.put(d.deli,v);paint()})}
+ if(d.fu==='main'){mainQ();re=null;draft=undefined;paint();return $('#n').focus()}
+ if(d.fu==='un'){re=null;draft=undefined;paint();return $('#n').focus()}
  if(d.fu){const f=fu,v=f.id&&store.items.get(f.id);fu=null;
-  if(d.fu==='ask')return setQ('Follow-up',f.ask),$('#n').focus();
+  if(d.fu==='ask'){re=null;draft=undefined;setQ('Follow-up',f.ask,null,f.id?rootOf(f.id):'');return $('#n').focus()}
+  if(d.fu==='ans'&&v){re={id:f.id,ask:f.ask};draft=undefined;paint();return $('#n').focus()}
   if(d.fu==='idea'&&v)toIdea(f.id,v);
   if(d.fu==='src'&&v)return edit(f.id);
   if(d.fu==='hunch'&&v)store.put(f.id,{...v,sure:false});
@@ -726,8 +772,8 @@ function edit(id){const v=store.items.get(id);if(!v)return;dlg.setAttribute('ari
  dlg.oncancel=e=>{e.preventDefault();done()};dlg.showModal();const x=$('#et');x.focus();x.setSelectionRange(x.value.length,x.value.length)}
 
 /* ---------- Saving ---------- */
-function paintSave(){const s=$('#saves');if(!s||view!=='box')return;const f=DL||!CLAUDE;
- s.innerHTML=(f?'<button type="button" class="t" id="csv">Save as spreadsheet</button>':'')+`<button type="button" class="t" id="txt">Copy as text</button>`;
+function paintSave(){if($('#ways'))$('#ways').onclick=()=>{$('#svh').scrollIntoView({behavior:move?'smooth':'auto',block:'center'});$('#svh').focus({preventScroll:true})};const s=$('#saves');if(!s||view!=='box')return;const f=DL||!CLAUDE;
+ s.innerHTML=(f?'<button type="button" class="b" id="pdf2">Save the poster</button><button type="button" class="b alt" id="csv">Save as a spreadsheet</button>':'')+`<button type="button" class="b alt" id="txt">Copy as text</button>`;if(f)$('#pdf2').onclick=()=>savePdf();
  $('#pdf').hidden=!f;if(f){$('#pdf').onclick=savePdf;$('#csv').onclick=()=>save('csv',new Blob(['\ufeff'+csv()],{type:'text/csv'}))}
  $('#txt').onclick=()=>{const t=text(),no=()=>{dlg.innerHTML=`${X}<div style="display:grid;gap:14px"><h2 id="dh" style="margin:0">Copy your map</h2><label for="ta">Select all the text, then copy it</label><textarea class="box" id="ta" rows="12" readonly>${esc(t)}</textarea></div>`;dlg.setAttribute('aria-labelledby','dh');dlg.oncancel=null;dlg.showModal();$('#ta').select()};
   try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),no)}catch(e){no()}}}
@@ -736,29 +782,29 @@ async function save(x,data){const filename=slug()+'.'+x;
  try{if(DL){await DL.save({filename,data})}else{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}toast('Saved')}
  catch(e){if(!e||e.code!=='declined')toast('That didn’t save here. Try “Copy as text”.')}}
 function csv(){const q=s=>{s=String(s??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},m=meta();
- const r=[['Section','Note','How we know','Added by','How we’ll check']];all('do').forEach(d=>r.push(['Decision',doText(d),d.hunch?'Based on a hunch':'Based on evidence',d.who||'',d.nt?'Because: '+d.nt:'']));STEPS.forEach(s=>notes(s.id).forEach(n=>r.push([s.name,n.text,cap(know(n)),person(n.by)||'',n.sure?'':m.checks?.[n.id]||''])));all('idea').forEach(i=>r.push(['Idea for later',i.text,'',person(i.by)||'','']));
- const c=m.close||{};if(c.a)r.push(['What surprised us',c.a,'','','']);if(c.b)r.push(['What to do first',c.b,'','','']);return r.map(x=>x.map(q).join(',')).join('\r\n')}
-function text(){const m=meta(),o=[`Empathy map: ${m.audience}`,`Trying to: ${low(m.doing)}`,''],hn=notes().filter(n=>!n.sure).length;if(hn)o.push(`Draft: ${hn} of ${notes().length} notes are hunches. Check them before you rely on this.`,'');const ds=all('do');if(ds.length){o.push('What we’ll do');ds.forEach(d=>o.push(`- ${doText(d)}${d.who?` (${d.who})`:''}${d.nt?`. Because: “${d.nt}”${d.hunch?' (hunch)':''}`:''}`));o.push('')}STEPS.forEach(s=>{o.push(s.name);const l=notes(s.id);l.length?l.forEach(n=>o.push(`- ${n.text} (${know(n)})`)):o.push('- No notes');o.push('')});
+ const r=[['Section','Note','How we know','Where to find it','Added by','Due','How we’ll check']];all('do').forEach(d=>r.push(['Decision',doText(d),d.hunch?'Based on a hunch':'Based on evidence','',d.who||'',d.due||'',d.nt?'Because: '+d.nt:'']));STEPS.forEach(s=>tree(s.id).forEach(n=>r.push([s.name,(n.sub?'Follow-up: ':'')+n.text,n.sure?'Evidence'+(srcOf(n)?': '+low(srcOf(n)):''):'Hunch',refOf(n),person(n.by)||'','',n.sure?'':m.checks?.[n.id]||''])));all('idea').forEach(i=>r.push(['Idea for later',i.text,'','',person(i.by)||'','','']));
+ const c=m.close||{};if(c.a)r.push(['What surprised us',c.a,'','','','','']);if(c.b)r.push(['What to do first',c.b,'','','','','']);return r.map(x=>x.map(q).join(',')).join('\r\n')}
+function text(){const m=meta(),o=[`Empathy map: ${m.audience}`,`Trying to: ${low(m.doing)}`,''],hn=notes().filter(n=>!n.sure).length;if(hn)o.push(`Draft: ${hn} of ${notes().length} notes are hunches. Check them before you rely on this.`,'');const ds=all('do');if(ds.length){o.push('What we’ll do');ds.forEach(d=>o.push(`- ${doText(d)}${whoDue(d)?` (${whoDue(d)})`:''}${d.nt?`. Because: “${d.nt}”${d.hunch?' (hunch)':''}`:''}`));o.push('')}STEPS.forEach(s=>{o.push(s.name);const l=tree(s.id);l.length?l.forEach(n=>o.push(`${n.sub?'  - Follow-up: ':'- '}${n.text} (${know(n)})`)):o.push('- No notes');o.push('')});
  const g=notes().filter(n=>!n.sure);if(g.length){o.push('Hunches to check');g.forEach(n=>o.push(`- ${n.text}${m.checks?.[n.id]?' → '+m.checks[n.id]:''}`));o.push('')}
  const i=all('idea');if(i.length){o.push('Ideas for later');i.forEach(x=>o.push('- '+x.text));o.push('')}
  const c=m.close||{};if(c.a)o.push('What surprised us',c.a,'');if(c.b)o.push('What to do first',c.b,'');return o.join('\n').trim()}
 const lib=()=>window.jspdf?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
-async function savePdf(){const b=$('#pdf');b.textContent='Printing the poster…';try{await lib();await save('pdf',await pdf())}catch(e){toast('We couldn’t make the poster. Try “Copy as text”.')}if($('#pdf'))$('#pdf').textContent='Save the poster'}
+async function savePdf(){const lab=t=>$$('#pdf,#pdf2').forEach(b=>b.textContent=t);lab('Printing the poster…');try{await lib();await save('pdf',await pdf())}catch(e){toast('We couldn’t make the poster. Try “Copy as text”.')}lab('Save the poster')}
 /* The poster: A3, drawn the same way as the screen, then every note as plain text */
 async function poster(){const quiet=calm,INK=quiet?'#1d3f66':'#0b3cff',W=2480,H=3508,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),m=meta(),F='"Darker Grotesque",Arial,sans-serif',K=quiet?'"Darker Grotesque",Arial,sans-serif':'"Bagel Fat One","Darker Grotesque",Arial,sans-serif',P=110;
  try{await Promise.all([600,700,800,900].map(w=>document.fonts.load(`${w} 60px "Darker Grotesque"`)).concat(document.fonts.load('60px "Bagel Fat One"')))}catch(e){}
  x.fillStyle='#f6f6f2';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
  const wrap=(t,w)=>{const L=[];let l='';for(const k of String(t).split(/\s+/)){const n=l?l+' '+k:k;if(x.measureText(n).width>w&&l){L.push(l);l=k}else l=n}L.push(l);return L};
  /* notes first, so the shoe can have whatever is left */
- const cw=(W-P*2-80*2)/3;let z=quiet?88:54,B,rh;const lay=()=>{B=STEPS.map(s=>{const n=notes(s.id);x.font=`700 ${z}px ${F}`;return n.length?n.map(k=>({k,t:wrap(k.text+(k.sure?srcOf(k)?` (${low(srcOf(k))})`:'':' (hunch)'),cw-z*1.1)})):[{t:[quiet?'No notes':'Not printed yet']}]});const h=b=>150+b.reduce((a,v)=>a+v.t.length*z*.92+z*.34,0);rh=[Math.max(...B.slice(0,3).map(h)),Math.max(...B.slice(3).map(h))];return rh[0]+rh[1]+210};
+ const cw=(W-P*2-80*2)/3;let z=quiet?88:54,B,rh;const lay=()=>{B=STEPS.map(s=>{const n=tree(s.id);x.font=`700 ${z}px ${F}`;return n.length?n.map(k=>({k,t:wrap((k.sub?'Follow-up: ':'')+k.text+` (${k.sure?[low(srcOf(k))||'evidence',refShort(k)].filter(Boolean).join(': '):'hunch'})`,cw-(k.sub?z*.8:0))})):[{t:[quiet?'No notes':'Not printed yet']}]});const h=b=>150+b.reduce((a,v)=>a+v.t.length*z*.92+z*.34,0);rh=[Math.max(...B.slice(0,3).map(h)),Math.max(...B.slice(3).map(h))];return rh[0]+rh[1]+210};
  
  /* decisions sit under the notes, and the draft line sits above them */
- const D=all('do').slice(0,8),hn=notes().filter(n=>!n.sure).length,nn=notes().length,dw=(W-P*2-80)/2;x.font=`800 50px ${F}`;const DL2=D.map(d=>wrap(doText(d)+(d.who?` (${d.who})`:''),dw)),rows=[];for(let i=0;i<D.length;i+=2)rows.push(Math.max(DL2[i].length,(DL2[i+1]||[]).length));const dh=D.length?190+rows.reduce((a,b)=>a+b*50+30,0)+70:0;
+ const D=all('do').slice(0,8),hn=notes().filter(n=>!n.sure).length,nn=notes().length,dw=(W-P*2-80)/2;x.font=`800 50px ${F}`;const DL2=D.map(d=>wrap(doText(d)+(whoDue(d)?` (${whoDue(d)})`:''),dw)),rows=[];for(let i=0;i<D.length;i+=2)rows.push(Math.max(DL2[i].length,(DL2[i+1]||[]).length));const dh=D.length?190+rows.reduce((a,b)=>a+b*50+30,0)+70:0;
  const bh=hn?112:0;while(lay()>(quiet?2300-dh:1380-dh*.5)&&z>26)z-=2;let nh=Math.min(lay(),quiet?2400:1900)-(dh?50:0),ny=H-nh-dh;
  /* title */
  const T=cap(m.audience);let f=quiet?300:470,L;do{f-=10;x.font=`${quiet?900:400} ${f}px ${K}`;x.letterSpacing=-f*(quiet?.03:.01)+'px';L=wrap(T,W-P*2)}while((L.length*f*.86>720||L.some(l=>x.measureText(l).width>W-P*2))&&f>90);
  const ty=100+f*.62,th=ty+(L.length-1)*f*.86+f*.2;x.letterSpacing='0px';x.font=`700 56px ${F}`;x.fillStyle=INK;
- const who=all('person').map(p=>p.name),sub=wrap(`They’re trying to ${low(m.doing)}`,W-P*2);sub.forEach((l,i)=>x.fillText(l,P,th+60+i*54));const sy=th+60+sub.length*54;if(quiet){ny=Math.min(ny,sy+40+bh);nh=H-dh-ny}
+ const who=all('person').map(p=>p.name),sub=wrap(`Trying to: ${low(m.doing)}`,W-P*2);sub.forEach((l,i)=>x.fillText(l,P,th+60+i*54));const sy=th+60+sub.length*54;if(quiet){ny=Math.min(ny,sy+40+bh);nh=H-dh-ny}
  /* shoe */
  const av=ny-bh-sy+30,k=Math.min((W-120)/1080,av/800),w=1280*k,ox=(W-1030*k)/2-118*k,oy=ny-bh-18-845*k,sure=q=>notes(q).some(n=>n.sure),layers=q=>!printed(q)?[[pic[q+'k'],'source-over']]:q==='influences'?[[pic[q+'l'],'source-over']]:[...(sure(q)?INKS[q]:'b')].map(c=>[plate(q,c),'multiply']);
  if(!quiet){await Promise.all(Object.values(pic).map(i=>i.decode().catch(()=>{})));for(const q of DRAW)for(const[i,how]of layers(q)){if(!i||!(i.width||i.naturalWidth))continue;x.globalAlpha=q==='influences'&&printed(q)&&!sure(q)?.45:1;x.globalCompositeOperation=how;x.drawImage(i,ox,oy,w,900*k)}}x.globalAlpha=1;
@@ -769,13 +815,13 @@ async function poster(){const quiet=calm,INK=quiet?'#1d3f66':'#0b3cff',W=2480,H=
  if(D.length){const dy=H-dh;x.fillStyle=INK;x.fillRect(0,dy,W,dh);x.fillStyle='#f6f6f2';x.font=`${quiet?900:400} 98px ${K}`;x.fillText('What we’ll do',P,dy+118);x.font=`800 50px ${F}`;let y=dy+200;rows.forEach((n,i)=>{for(const j of[0,1])(DL2[i*2+j]||[]).forEach((l,a)=>x.fillText(l,P+j*(dw+80),y+a*50));y+=n*50+30})}
  x.fillStyle=quiet?'#edf1f4':'#ffe100';x.fillRect(0,ny,W,nh);x.fillStyle=quiet?'#14283d':'#0a2a10';
  STEPS.forEach((s,i)=>{const cx=P+(i%3)*(cw+80);let y=ny+100+(i>2?rh[0]+40:0);x.font=`${quiet?900:400} 98px ${K}`;x.letterSpacing='-1px';x.fillText(s.name,cx,y);x.letterSpacing='0px';x.fillRect(cx,y+26,cw,9);y+=40+z*.95;
-  x.font=`700 ${z}px ${F}`;for(const v of B[i]){if(y+v.t.length*z*.92>H-dh-(dh?10:70))break;if(v.k){const q=z*.5,yy=y-z*.5;if(v.k.sure)x.fillRect(cx,yy,q,q);else for(let a=0;a<3;a++)for(let b=0;b<3;b++){x.beginPath();x.arc(cx+q*(a+.5)/3,yy+q*(b+.5)/3,q/7.5,0,7);x.fill()}}v.t.forEach((l,j)=>x.fillText(l,cx+(v.k?z*.85:0),y+j*z*.92));y+=v.t.length*z*.92+z*.34}});
+  x.font=`700 ${z}px ${F}`;for(const v of B[i]){if(y+v.t.length*z*.92>H-dh-(dh?10:70))break;v.t.forEach((l,j)=>x.fillText(l,cx+(v.k&&v.k.sub?z*.8:0),y+j*z*.92));y+=v.t.length*z*.92+z*.34}});
  x.font=`600 40px ${F}`;if(dh)x.fillStyle='#f6f6f2';x.fillText([new Date(m.at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),who.length?'Made by '+who.join(', '):''].filter(Boolean).join('. ')+(who.length?'.':''),P,H-44);return c}
 async function pdf(){const c=await poster(),d=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a3'}),m=meta(),S=s=>String(s).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[–—]/g,'-').replace(/[^\x20-\x7e\xa0-\xff]/g,'');
  d.setProperties({title:S('Empathy map: '+m.audience)});d.setLanguage&&d.setLanguage('en-GB');d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,420);
  d.addPage('a4','portrait');let y=24;d.setTextColor('#111111');const line=(t,b,s)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s||12);for(const r of d.splitTextToSize(S(t),178)){if(y>280){d.addPage('a4','portrait');y=22}d.text(r,16,y);y+=(s||12)*.48}};
- const sec=(t,f)=>{line(t,1,18);y+=3;f();y+=7};line(cap(m.audience),1,24);y+=3;line('Trying to '+low(m.doing));y+=4;const hn=notes().filter(n=>!n.sure).length;if(hn)line(`Draft: ${hn} of ${notes().length} notes are hunches. Check them before you rely on this.`,1);y+=8;const ds=all('do');if(ds.length)sec('What we’ll do',()=>ds.forEach(v=>{line(doText(v)+(v.who?` (${v.who})`:''),1);if(v.nt)line(`Because: “${v.nt}”${v.hunch?' (hunch)':''}`);y+=2.5}));
- STEPS.forEach(s=>{const n=notes(s.id);sec(s.name,()=>n.length?n.forEach(v=>{line(`${v.text} (${know(v)})`);y+=1.5}):line('No notes'))});
+ const sec=(t,f)=>{line(t,1,18);y+=3;f();y+=7};line(cap(m.audience),1,24);y+=3;line('Trying to: '+low(m.doing));y+=4;const hn=notes().filter(n=>!n.sure).length;if(hn)line(`Draft: ${hn} of ${notes().length} notes are hunches. Check them before you rely on this.`,1);y+=8;const ds=all('do');if(ds.length)sec('What we’ll do',()=>ds.forEach(v=>{line(doText(v)+(whoDue(v)?` (${whoDue(v)})`:''),1);if(v.nt)line(`Because: “${v.nt}”${v.hunch?' (hunch)':''}`);y+=2.5}));
+ STEPS.forEach(s=>{const n=tree(s.id);sec(s.name,()=>n.length?n.forEach(v=>{line(`${v.sub?'Follow-up: ':''}${v.text} (${know(v)})`);y+=1.5}):line('No notes'))});
  const g=notes().filter(n=>!n.sure);if(g.length)sec('Hunches to check',()=>g.forEach(n=>{line(n.text+(m.checks?.[n.id]?'  (to find out: '+m.checks[n.id]+')':''));y+=1.5}));
  const id=all('idea');if(id.length)sec('Saved for later',()=>id.forEach(n=>{line(n.text);y+=1.5}));
  const q=m.close||{};if(q.a)sec('What surprised us',()=>line(q.a));if(q.b)sec('What to do first',()=>line(q.b));return d.output('blob')}
@@ -785,7 +831,7 @@ function route(){const m=meta();if(!m)return start();keepMap();if(m.view!=='step
 function changed(old){if(!me)return;const m=meta();if(view==='name')return;
  if(!m){if(store.ready&&old.get('meta')){if(host())dropMap(me.code);quit();toast('The person leading has ended this session.')}return}
  const isNew=[...store.items].filter(([id,v])=>v&&!old.has(id));
- for(const[id,v]of isNew)if(v.type==='note'&&old.size){fresh.add(id);if(host()&&view==='step'&&v.step===step().id&&v.by!==me.pid){const f=ponder({id,...v});if(f)fu=f}}
+ for(const[id,v]of isNew)if(v.type==='note'&&old.size){fresh.add(id);settle(v);if(host()&&view==='step'&&v.step===step().id&&v.by!==me.pid){const f=ponder({id,...v});if(f)fu=f}}
  const om=old.get('meta');if(om&&!host()&&m.view===view){if(om.step!==m.step)fu=null;const q=m.qs?.[step().id];if(view==='step'&&q&&q.text!==om.qs?.[STEPS[om.step].id]?.text)say('New question. '+q.text)}
  const ppl=isNew.filter(([,v])=>v.type==='person');if(host()&&ppl.length&&old.size)say(ppl.map(([,v])=>v.name).join(', ')+' joined');
  const ed=document.activeElement&&document.activeElement.dataset?.edit;route();if(ed&&!dlg.open)$(`[data-edit="${ed}"]`)?.focus()}
