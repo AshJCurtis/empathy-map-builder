@@ -30,7 +30,9 @@ Maps are stored online so people can join. Each map is deleted 30 days after its
 
 If the online service is off, your notes stay in your browser. [How the service works](service/README.md).
 
-The tool loads its fonts from Google Fonts. It loads a small PDF library from jsDelivr when you save a poster.
+I count daily totals, such as visits and maps started. There are no cookies, and the totals don't include names, notes or codes. The [privacy page](https://ashjcurtis.github.io/empathy-map-builder/privacy.html) explains what's stored and how to turn counting off.
+
+The fonts and the PDF library are part of this project, so nothing loads from other companies' sites apart from the online service.
 
 ## Accessibility
 

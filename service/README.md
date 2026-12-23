@@ -25,14 +25,27 @@ If you copy this project, change two things:
 - A map is deleted 30 days after its last change, or when the person leading deletes it.
 - Guests can only add, change or delete their own notes.
 - The service checks the key in the leader's private link. It only stores a scrambled version of it.
+- It checks every field that arrives, and throws away anything it doesn't expect.
+- The leader can remove someone or stop new people joining.
 - It limits how often one address can guess codes. It counts tries in memory and doesn't save the address.
 
 Whoever owns the Cloudflare account could read stored notes. Don't put names or private details about real people on a map.
+
+## See the stats
+
+The service keeps daily totals, such as visits and maps started. They don't include names, notes, codes or addresses. To see them at `stats.html`:
+
+1. In Cloudflare, open **Workers & Pages** and select `empathy-map`.
+2. Open **Settings**, then **Variables and Secrets**, and select **Add**.
+3. Choose **Secret** as the type. Name it `STATS_KEY` and enter a long password, at least 12 characters.
+4. Select **Deploy**.
+
+Nobody can see the totals until you do this. Counting works either way.
 
 ## Test it
 
 ```
 npm install
-npx wrangler dev --port 8799 --var LOCAL:1 --var ALLOWED:https://t.test
+npx wrangler dev --port 8799 --var LOCAL:1 --var ALLOWED:https://t.test --var STATS_KEY:local-test-password
 npm test
 ```

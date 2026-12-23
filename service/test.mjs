@@ -1,4 +1,4 @@
-/* Run the service first: npx wrangler dev --port 8799 --var LOCAL:1 --var ALLOWED:https://t.test */
+/* Run the service first: npx wrangler dev --port 8799 --var LOCAL:1 --var ALLOWED:https://t.test --var STATS_KEY:local-test-password */
 const U = 'http://localhost:8799', H = { Origin: 'https://t.test' };
 let bad = 0; const is = (name, ok) => { console.log(ok ? 'pass' : 'FAIL', name); if (!ok) bad++; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), key = () => crypto.randomUUID().replace(/-/g, '');
@@ -18,8 +18,23 @@ is('leader sees it', h.last().id === 'n1');
 await h.say({ t: 'set', id: 'n2', v: { type: 'note', by: '', text: 'leader' }, n: 4 });
 for (const [n, m] of [['guest cannot change the map', { t: 'set', id: 'meta', v: { type: 'meta' } }], ['guest cannot change others notes', { t: 'set', id: 'n2', v: { type: 'note', by: 'jo', text: 'x' } }], ['guest cannot delete others notes', { t: 'del', id: 'n2' }], ['guest cannot write as someone else', { t: 'set', id: 'n3', v: { type: 'note', by: 'sam' } }], ['guest cannot end the map', { t: 'end', id: 'x' }], ['huge notes are refused', { t: 'set', id: 'n4', v: { type: 'note', by: 'jo', text: 'x'.repeat(5000) } }]]) is(n, (await g.say(m)).t === 'no');
 is('nobody can pose as Jo', (await join(a.code, { t: 'hi', role: 'guest', key: key(), pid: 'jo' })).last()?.t === 'not_allowed');
+const hack = await g.say({ t: 'set', id: 'jo', v: { type: 'person', name: 'Jo', id: '"><img>', extra: 1 }, n: 5 }); is('extra fields are thrown away', hack.t === 'ok' && !('id' in h.last().v) && !('extra' in h.last().v));
+is('text must be text', (await g.say({ t: 'set', id: 'n5', v: { type: 'note', by: 'jo', text: { a: 1 } }, n: 6 })).t === 'no');
+is('strange kinds are refused', (await g.say({ t: 'set', id: 'n6', v: { type: 'constructor', by: 'jo' }, n: 7 })).t === 'no');
+is('guest cannot lock the map', (await g.say({ t: 'lock', on: true, n: 8 })).t === 'no');
+await h.say({ t: 'lock', on: true, n: 9 }); is('locked map refuses new people', (await join(a.code, { t: 'hi', role: 'guest', key: key(), pid: 'new' })).last()?.t === 'locked');
 g.ws.close(); const g2 = await join(a.code, { t: 'hi', role: 'guest', key: gk, pid: 'jo' }); is('Jo can come back', g2.last().items.length === 4);
+await h.say({ t: 'lock', on: false, n: 10 }); const sk = key(), s = await join(a.code, { t: 'hi', role: 'guest', key: sk, pid: 'sam' }); await s.say({ t: 'set', id: 'sam', v: { type: 'person', name: 'Sam' }, n: 1 });
+await h.say({ t: 'del', id: 'sam', n: 11 }); is('removed person is told and cut off', s.last().t === 'out');
+is('removed person cannot come back with the same key', (await join(a.code, { t: 'hi', role: 'guest', key: sk, pid: 'sam' })).last()?.t === 'out');
 await h.say({ t: 'end', id: 'x' }); is('ending tells guests', g2.last().t === 'gone');
 is('map is gone', (await join(a.code, { t: 'hi', role: 'host', key: a.key })).got[0]?.t === 'none');
+const post = (p, body) => fetch(U + p, { method: 'POST', headers: H, body }), PW = 'local-test-password';
+is('stats need the password', (await post('/stats', 'nope')).status === 401);
+const total = async (n) => (await (await post('/stats', PW)).json()).days.filter((d) => d.name === n).reduce((x, d) => x + d.n, 0), was = [await total('open'), await total('map'), await total('reach-2')];
+await post('/count', JSON.stringify(['open', 'open', 'something-made-up'])); is('visits are counted once each', (await total('open')) === was[0] + 1); is('made up counts are ignored', (await total('something-made-up')) === 0);
+const b = await make(), bh = await join(b.code, { t: 'hi', role: 'host', key: b.key }); for (const step of [0, 1, 0]) await bh.say({ t: 'set', id: 'meta', v: { type: 'meta', view: 'step', step }, n: 1 });
+is('maps and questions are counted', (await total('map')) === was[1] + 1 && (await total('reach-2')) === was[2] + 1);
+const q = await (await post('/maps?quiet', '')).json(); is('quiet maps are not counted', (await total('map')) === was[1] + 1); await bh.say({ t: 'end', id: 'x' }); (await join(q.code, { t: 'hi', role: 'host', key: q.key })).say({ t: 'end', id: 'x' });
 let r; for (let i = 0; i < 22; i++) r = await join('BBBBBB', null); is('guessing codes gets blocked', r.got[0]?.t === 'slow_down');
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

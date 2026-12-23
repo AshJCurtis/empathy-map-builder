@@ -2,15 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+PKEkGME01NJCQHAVvvmfp9OmJ1FoQsBrcofzRqq2I8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://empathy-map.ashcurtis23.workers.dev wss://empathy-map.ashcurtis23.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Build an empathy map with your team, one question at a time. Everyone adds notes from their own screen, and each answer prints another part of a shoe.">
 <title>Empathy map builder, by Ash Curtis</title>
 <link rel="canonical" href="https://ashjcurtis.github.io/empathy-map-builder/">
 <meta property="og:type" content="website"><meta property="og:title" content="Empathy map builder, by Ash Curtis"><meta property="og:description" content="Build an empathy map with your team, one question at a time, then decide what to do. Each answer prints another part of a shoe."><meta property="og:url" content="https://ashjcurtis.github.io/empathy-map-builder/"><meta property="og:image" content="https://ashjcurtis.github.io/empathy-map-builder/social-preview.png"><meta property="og:image:alt" content="The words “Walk a mile” next to a screen print of a high-top trainer"><meta name="twitter:card" content="summary_large_image">
 <meta name="service" content="https://empathy-map.ashcurtis23.workers.dev">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@600..900&family=Bagel+Fat+One&display=swap">
+<style>
+@font-face{font-family:'Bagel Fat One';font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bagel Fat One';font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Darker Grotesque';font-weight:600;font-display:swap;src:url(fonts/darker-grotesque-latin-ext-600.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Darker Grotesque';font-weight:600;font-display:swap;src:url(fonts/darker-grotesque-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Darker Grotesque';font-weight:700;font-display:swap;src:url(fonts/darker-grotesque-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Darker Grotesque';font-weight:700;font-display:swap;src:url(fonts/darker-grotesque-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Darker Grotesque';font-weight:800;font-display:swap;src:url(fonts/darker-grotesque-latin-ext-800.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Darker Grotesque';font-weight:800;font-display:swap;src:url(fonts/darker-grotesque-latin-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Darker Grotesque';font-weight:900;font-display:swap;src:url(fonts/darker-grotesque-latin-ext-900.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Darker Grotesque';font-weight:900;font-display:swap;src:url(fonts/darker-grotesque-latin-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <style>
 
 :root{--paper:#f6f6f2;--blue:#0b3cff;--pink:#ff3f7f;--yel:#ffe100;--dark:#0a2a10;--f:"Bagel Fat One";--z:.86;--l:.84;--t:-.01em;--g:clamp(16px,3.2vw,60px);--e:cubic-bezier(.2,.8,.2,1)}
@@ -205,7 +216,7 @@ header:has(#pw:not([hidden])){mix-blend-mode:normal}
 <body>
 <header id="hd"><span id="who"></span><button type="button" class="t" style="min-height:30px" id="leave" hidden></button><button type="button" class="t" id="pw" hidden></button></header>
 <main><div class="stage"><div class="shoe" id="shoe" role="img" aria-label="A trainer, ready to print"></div></div><div id="main"><noscript><p class="col">This tool needs JavaScript to run.</p></noscript></div></main>
-<footer><div class="ft"><span id="priv"></span><span id="credit">Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></span></div>
+<footer><div class="ft"><span id="priv"></span><span id="credit">Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></span><a href="privacy.html">Privacy</a></div>
 <details id="set"><summary>Settings</summary><div class="set"><div id="joinbox"></div><div id="mine"></div><button type="button" class="t" data-g="lead">How to lead a session</button><button type="button" class="t" id="mo">Motion on</button><p id="keep">Your notes stay in this browser unless you invite people to join.</p></div></details></footer>
 <div id="live" class="vh" aria-live="polite"></div>
 <div id="toast" role="region" aria-label="Message" hidden><span></span><button type="button" hidden>Undo</button></div>
@@ -271,6 +282,11 @@ let DB=null,DL=null,dbReady=CLAUDE?Promise.resolve(window.claude.use('db')).then
 if(CLAUDE)Promise.resolve(window.claude.use('downloads')).then(d=>{DL=d;paintSave()},()=>{});
 /* Outside Claude, an online service can do the same job. Its address is in <meta name="service">. */
 const SVC=!CLAUDE&&document.querySelector('meta[name=service]')?.content||'',LEN=CLAUDE?4:6,isCode=c=>new RegExp(`^[A-Z]{${LEN}}$`).test(c);
+/* Daily totals, so Ash can see if the tool is useful. No cookies, names, notes or codes. privacy.html explains it and has the off switch */
+const quiet=()=>{try{return !!localStorage.getItem('emb-quiet')||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'}catch(e){return true}};
+const tally=(...l)=>{if(!CLAUDE&&SVC&&!quiet())fetch(SVC+'/count',{method:'POST',body:JSON.stringify(l),keepalive:true}).catch(()=>{})};
+const cameFrom=()=>{const f=new URLSearchParams(location.search).get('from'),h=(()=>{try{return new URL(document.referrer).hostname}catch(e){return ''}})();
+ return 'from-'+(isCode((location.hash||'').slice(1).toUpperCase())?'guest':f==='linkedin'||/(^|\.)(linkedin\.com|lnkd\.in)$/.test(h)||h==='com.linkedin.android'?'linkedin':/(^|\.)google\./.test(h)?'google':h==='github.com'?'github':h&&h!==location.hostname?'other':'direct')};
 let up=false;const svcReady=SVC?fetch(SVC+'/').then(r=>up=r.ok,()=>false):Promise.resolve(false);
 const hexKey=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined),ms))]);
@@ -288,12 +304,12 @@ class Live{
   this.slow=setTimeout(()=>ws.close(),9000);
   ws.onopen=()=>ws.send(JSON.stringify({t:'hi',role,key,pid}));ws.onmessage=e=>{if(this.ws===ws)this.get(e.data)};ws.onclose=()=>{if(this.ws===ws)this.lost()}}
  get(d){clearTimeout(this.pong);if(d==='pong')return;const m=JSON.parse(d),o=this.out.get(m.n);
-  if(m.t==='all'){clearTimeout(this.slow);this.map=new Map(m.items);this.live=true;this.had=true;this.tries=0;clearTimeout(this.ot);if(this.off){this.off=false;toast('Back online')}
+  if(m.t==='all'){clearTimeout(this.slow);this.map=new Map(m.items);this.live=true;this.had=true;this.locked=!!m.locked;this.tries=0;clearTimeout(this.ot);if(this.off){this.off=false;toast('Back online')}
    this.beat=setInterval(()=>{this.ws.send('ping');this.pong=setTimeout(()=>{const w=this.ws;this.lost();w&&w.close()},8000)},25000);for(const{m}of this.out.values())this.ws.send(JSON.stringify(m));this.emit()}
   else if(m.t==='set'){this.map.set(m.id,m.v);this.emit()}else if(m.t==='del'){this.map.delete(m.id);this.emit()}
   else if(m.t==='ok'&&o){this.out.delete(m.n);o.m.t==='set'?this.map.set(o.m.id,o.m.v):this.map.delete(o.m.id);o.res()}
   else if(m.t==='no'&&o){if(m.why==='slow_down')setTimeout(()=>this.live&&this.ws.send(JSON.stringify(o.m)),3000);else{this.out.delete(m.n);o.rej({code:m.why});this.emit()}}
-  else if(['none','gone','not_allowed'].includes(m.t)||(!this.had&&['slow_down','full'].includes(m.t))){this.state=m.t;this.map=new Map();const f=this.ended;this.close();this.emit();f&&f()}}
+  else if(['none','gone','not_allowed','out','locked'].includes(m.t)||(!this.had&&['slow_down','full'].includes(m.t))){this.state=m.t;this.map=new Map();const f=this.ended;this.close();this.emit();f&&f()}}
  lost(){this.ws=null;this.live=false;clearInterval(this.beat);clearTimeout(this.pong);clearTimeout(this.slow);if(this.dead)return;
   if(this.had&&!this.off&&!this.ot)this.ot=setTimeout(()=>{this.ot=0;if(!this.live&&!this.dead){this.off=true;toast('You’re offline. Keep going, and your notes will send when you’re back.')}},3000);
   this.rt=setTimeout(()=>this.open(),Math.min(15000,500*2**this.tries++)*(.7+Math.random()*.6))}
@@ -316,13 +332,23 @@ function paintMine(){const b=$('#mine'),l=!me&&up?mine():[],btn=m=>`<li><span cl
  if(c){c.hidden=!l.length;c.innerHTML=l.length?`<h2>Carry on with</h2><ul>${l.slice(0,3).map(btn).join('')}</ul>`:''}
  b.innerHTML=me?(view==='invite'||view==='box'?'':LINK()):l.length>3?`<h2>All your maps</h2><ul>${l.map(btn).join('')}</ul>`:''}
 
+/* Never trust what arrives. Keep only the fields we know, and only if they're the right kind of thing */
+const SHAPE={person:{name:'',job:'',at:0,room:!0},note:{step:'',text:'',sure:!0,src:'',by:'',at:0,re:'',ref:''},idea:{text:'',by:'',at:0},do:{kind:'',text:'',who:'',due:'',note:'',nt:'',hunch:!0,by:'',at:0},meta:{audience:'',doing:'',view:'',at:0,step:0,pi:0,ink:0,calm:!0,auto:!0,ai:!0,eg:!0}},NEED={person:['name'],note:['text','step'],idea:['text'],do:['text'],meta:['audience','doing','view']};
+const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),str=s=>typeof s==='string'?s.slice(0,1000):'',OKID=/^[A-Za-z0-9_-]{1,40}$/;
+function clean(id,v){if(!OKID.test(id)||!obj(v)||!Object.hasOwn(SHAPE,v.type)||(v.type==='meta')!==(id==='meta'))return null;
+ const o={type:v.type};for(const[k,d]of Object.entries(SHAPE[v.type]))if(typeof v[k]===typeof d)o[k]=typeof d==='string'?str(v[k]):v[k];
+ if(NEED[v.type].some(k=>o[k]===undefined)||v.type==='note'&&!STEPS.some(s=>s.id===o.step))return null;
+ if(v.type==='meta'){o.step=Math.min(5,Math.max(0,o.step|0));if(o.pi!==undefined)o.pi=Math.max(0,o.pi|0);if(obj(v.close))o.close={a:str(v.close.a),b:str(v.close.b)};if(obj(v.checks))o.checks=Object.fromEntries(Object.entries(v.checks).filter(([k,t])=>OKID.test(k)&&typeof t==='string'));
+  if(obj(v.qs)){o.qs={};for(const[k,q]of Object.entries(v.qs))if(STEPS.some(s=>s.id===k)&&obj(q)){o.qs[k]={label:str(q.label),text:str(q.text)};if(typeof q.re==='string')o.qs[k].re=q.re;if(obj(q.back))o.qs[k].back={label:str(q.back.label),text:str(q.back.text)}}}}
+ return o}
+const cleanAll=m=>new Map([...m].map(([id,v])=>[id,clean(id,v)]).filter(([,v])=>v));
 /* One shared list of items per map. With a database it syncs live, otherwise it stays in this browser. */
 class Store{
  constructor(code,db,cb){this.code=code;this.db=db;this.cb=cb;this.items=new Map();this.q=new Map();this.busy=new Set();this.ready=false;
   if(db){this.col=db.collection(`maps/${code}/items`);this.off=this.col.onSnapshot(s=>this.take(new Map(s.docs.map(d=>[d.id,d.data()])),!s.metadata.fromCache),()=>{toast('Lost the connection. Refresh the page to try again.')})}
   else{this.key='emb-map-'+code;this.onS=e=>{if(e.key===this.key)this.take(new Map(Object.entries(ls.get(this.key)||{})),true)};addEventListener('storage',this.onS);this.off=()=>removeEventListener('storage',this.onS);
-   const d=ls.get(this.key)||{};this.items=new Map(Object.entries(d));this.ready=true}}
- take(m,sure){for(const id of new Set([...this.q.keys(),...this.busy])){const v=this.items.get(id);v?m.set(id,v):m.delete(id)}
+   const d=ls.get(this.key)||{};this.items=cleanAll(new Map(Object.entries(d)));this.ready=true}}
+ take(m,sure){m=cleanAll(m);for(const id of new Set([...this.q.keys(),...this.busy])){const v=this.items.get(id);v?m.set(id,v):m.delete(id)}
   const old=this.items;this.items=m;if(sure)this.ready=true;this.cb(old)}
  put(id,v){this.items.set(id,v);this.save(id,v)}
  del(id){this.items.delete(id);this.save(id,null)}
@@ -337,7 +363,7 @@ let SM=null;if(CLAUDE)Promise.resolve(window.claude.use('sample')).then(s=>{SM=s
 let calm=false;
 let store=null,me=null,view=null,fu=null,fresh=new Set(),undo=null,warnedEmpty={};
 const meta=()=>store&&store.items.get('meta');
-const all=t=>store?[...store.items].filter(([,v])=>v&&v.type===t).map(([id,v])=>({id,...v})).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1)):[];
+const all=t=>store?[...store.items].filter(([,v])=>v&&v.type===t).map(([id,v])=>({...v,id})).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1)):[];
 const notes=s=>all('note').filter(n=>!s||n.step===s);
 const host=()=>me&&me.role==='host';
 const setMeta=p=>store.put('meta',{...meta(),...p});
@@ -586,13 +612,13 @@ function start(focus){view='start';me=null;const h=(location.hash||'').slice(1).
   $('#aud-e').textContent=a.value.trim()?'':'Enter your audience';$('#doing-e').textContent=d.value.trim()?'':'Enter what they’re trying to do';
   for(const i of[a,d])i.setAttribute('aria-invalid',!i.value.trim());if(!a.value.trim())return a.focus();if(!d.value.trim())return d.focus();
   await create({audience:a.value.trim(),doing:d.value.trim(),view:'invite'})};
- $('#eg').onclick=()=>create(EG.meta,EG)}
+ $('#eg').onclick=()=>{tally('example');create(EG.meta,EG)}}
 function joinForm(h){if($('#j')||!(CLAUDE||up))return;const j=document.createElement('form');j.id='j';j.noValidate=true;j.innerHTML=`<label for="code">Got a code?</label><input id="code" maxlength="${LEN}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-e"><button class="t" >Join</button>`;$('#joinbox').append(j);const e=document.createElement('p');e.className='err';e.id='code-e';j.after(e);j.onsubmit=e=>{e.preventDefault();join($('#code').value.trim().toUpperCase())};if(isCode(h)){$('#code').value=h;$('#set').open=true}}
 function tidy(){$('#j')?.remove();$('#code-e')?.remove()}
 
 async function create(m,eg){const b=$('#f .b');b.textContent='Starting…';
  if(CLAUDE&&!eg)await wait(dbReady,5000);
- let on=null;if(!eg&&SVC&&await wait(svcReady,5000)){on=await wait(fetch(SVC+'/maps',{method:'POST'}).then(r=>r.ok?r.json():null,()=>null),8000);if(!on)toast('We can’t get online, so this map will stay on this device and people can’t join it.')}
+ let on=null;if(!eg&&SVC&&await wait(svcReady,5000)){on=await wait(fetch(SVC+'/maps'+(quiet()?'?quiet':''),{method:'POST'}).then(r=>r.ok?r.json():null,()=>null),8000);if(!on)toast('We can’t get online, so this map will stay on this device and people can’t join it.')}
  const A='BCDFGHJKLMNPQRSTVWXZ';const code=on?on.code:[0,0,0,0].map(()=>A[Math.floor(Math.random()*A.length)]).join('');
  tidy();me={code,role:'host',pid:uid(),db:!!(on||DB&&!eg),...(on?{key:on.key,live:true}:{})};ls.set('emb-me',me);fu=null;warnedEmpty={};
  store=new Store(code,on?new Live(me):me.db?DB:null,changed);store.ready=true;
@@ -605,7 +631,7 @@ const EG={meta:{audience:'Adults who can’t swim',doing:'Find swimming lessons'
 async function join(code){const er=t=>{const e=$('#code-e');if(e)e.textContent=t};
  if(!isCode(code)){er(`Enter the ${LEN} letters on their screen`);$('#code').focus();return}
  er('Looking for the map…');const who={code,role:'guest',pid:uid(),db:true,...(SVC?{key:hexKey(),live:true}:{})},db=SVC?new Live(who):await wait(dbReady,8000);if(!db)return er('You need to be signed in to join a map here.');
- let done=false;const s=new Store(code,db,old=>{if(done)return changed(old);if(s.items.get('meta')){done=true;clearTimeout(t);store=s;joinName(who)}else if(s.ready){done=true;clearTimeout(t);s.off();er({slow_down:'Too many tries. Wait 10 minutes, then try again.',full:'This session is full.'}[db.state]||'We can’t find that map. Check the code and try again.')}});
+ let done=false;const s=new Store(code,db,old=>{if(done)return changed(old);if(s.items.get('meta')){done=true;clearTimeout(t);store=s;joinName(who)}else if(s.ready){done=true;clearTimeout(t);s.off();er({slow_down:'Too many tries. Wait 10 minutes, then try again.',full:'This session is full.',locked:'The person leading has stopped new people joining. Ask them to let you in.'}[db.state]||'We can’t find that map. Check the code and try again.')}});
  const t=setTimeout(()=>{if(!done){done=true;s.off();er('We can’t reach the map. Check your connection and try again.')}},10000)}
 
 function joinName(who){tidy();$('#set').open=false;view='name';me=who;if(me.live)history.replaceState(null,'',location.pathname+location.search);
@@ -627,7 +653,8 @@ ${s?'<details class="more" id="mr"><summary>Add someone without a screen</summar
   store.put(uid(),{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim(),room:true});n.value=$('#jb').value='';n.focus();paint();say('Added')};paint()}
 
 function opts(){const o=$('#opt'),m=meta();if(!o||!m)return;
- o.innerHTML=`<legend class="vh">How you want to run it</legend>${m.auto&&m.calm?'<p id="why">This sounds like a sensitive subject, so the calm version is on.</p>':''}<label><input type="checkbox" id="oc" ${m.calm?'checked':''}><span><b>Calm version</b> No shoe, bright colours or movement. Good for subjects like illness, loss or debt.</span></label>${SM?`<label><input type="checkbox" id="oa" ${m.ai?'checked':''}><span><b>Let Claude ask the follow-ups</b> Claude reads each note and asks one question back. It uses your Claude account, so leave out names and private details.</span></label>`:''}`;
+ o.innerHTML=`<legend class="vh">How you want to run it</legend>${m.auto&&m.calm?'<p id="why">This sounds like a sensitive subject, so the calm version is on.</p>':''}<label><input type="checkbox" id="oc" ${m.calm?'checked':''}><span><b>Calm version</b> No shoe, bright colours or movement. Good for subjects like illness, loss or debt.</span></label>${SM?`<label><input type="checkbox" id="oa" ${m.ai?'checked':''}><span><b>Let Claude ask the follow-ups</b> Claude reads each note and asks one question back. It uses your Claude account, so leave out names and private details.</span></label>`:''}${me.live?`<label><input type="checkbox" id="ol" ${store.col.locked?'':'checked'}><span><b>Let new people join</b> Turn this off when everyone’s in. People already here can stay.</span></label>`:''}`;
+ if($('#ol'))$('#ol').onchange=e=>{const on=e.target.checked;store.col.send({t:'lock',on:!on}).then(()=>{store.col.locked=!on;say(on?'New people can join':'No one new can join')},()=>{e.target.checked=!on;toast('That didn’t save. Check your connection and try again.')})};
  $('#oc').onchange=e=>{const c=e.target.checked;setMeta({calm:c,auto:false});$('#why')?.remove();$('#shoe');paint();say('Calm version '+(c?'on':'off'))};if($('#oa'))$('#oa').onchange=e=>{setMeta({ai:e.target.checked});say('Claude follow-ups '+(e.target.checked?'on':'off'))}}
 
 function stepView(){view='step';const h=host();
@@ -660,7 +687,7 @@ function next(){const s=step();
 
 
 function paint(){const m=meta();if(!m)return;dress();
- if(view==='invite'&&host()){const p=all('person');$('#ppl').innerHTML=p.length?p.map(x=>`<li><span><b>${esc(x.name)}</b> ${esc(x.job||'')}</span><button type="button" class="t" data-rm="${x.id}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')+(p.length>6?'<li>That’s a big group. It works best with 5 or 6, so everyone gets a say.</li>':''):`<li>No one’s here yet. You can start on your own.</li>`}
+ if(view==='invite'&&host()){const p=all('person');$('#ppl').innerHTML=p.length?p.map(x=>`<li><span><b>${esc(x.name)}</b> ${esc(x.job||'')}</span><button type="button" class="t" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')+(p.length>6?'<li>That’s a big group. It works best with 5 or 6, so everyone gets a say.</li>':''):`<li>No one’s here yet. You can start on your own.</li>`}
  if(view==='step'){const s=step(),q=m.qs?.[s.id]||{text:'',label:''},b=built();
   const keep=document.activeElement&&document.activeElement.dataset.step;
   $('#steps').innerHTML=STEPS.map((x,i)=>{const t=host()?'button':'span';return `<li><${t} ${host()?'type="button"':''} data-step="${i}" ${i===m.step?'aria-current="step"':''}><i class="num ${b[i]?'on':''}" aria-hidden="true">${i+1}</i><span class="vh">${x.name}</span>${b[i]?`<span class="vh">, ${calm?'has notes':'printed'}</span>`:''}</${t}></li>`}).join('');
@@ -747,7 +774,7 @@ main.addEventListener('change',e=>{const k=e.target.dataset.chk;if(k&&host()){cl
 main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.step!=null&&host())goStep(+d.step);
  if(d.edit)edit(d.edit);
- if(d.rm){store.del(d.rm);paint();$('#nm').focus();say('Removed')}
+ if(d.rm){store.del(d.rm);paint();$('#nm').focus();me.live&&!store.col.locked?toast('Removed. To stop them coming back, turn off “Let new people join”.'):say('Removed')}
  if(d.deld){const v=store.items.get(d.deld);store.del(d.deld);paint();($('#n')||$('h1',main))?.focus({preventScroll:true});toast('Decision deleted',()=>{store.put(d.deld,v);paint()})}
  if(d.deli){const v=store.items.get(d.deli);store.del(d.deli);paint();toast('Idea deleted',()=>{store.put(d.deli,v);paint()})}
  if(d.fu==='main'){mainQ();re=null;draft=undefined;paint();return $('#n').focus()}
@@ -775,11 +802,11 @@ function edit(id){const v=store.items.get(id);if(!v)return;dlg.setAttribute('ari
 function paintSave(){if($('#ways'))$('#ways').onclick=()=>{$('#svh').scrollIntoView({behavior:move?'smooth':'auto',block:'center'});$('#svh').focus({preventScroll:true})};const s=$('#saves');if(!s||view!=='box')return;const f=DL||!CLAUDE;
  s.innerHTML=(f?'<button type="button" class="b" id="pdf2">Save the poster</button><button type="button" class="b alt" id="csv">Save as a spreadsheet</button>':'')+`<button type="button" class="b alt" id="txt">Copy as text</button>`;if(f)$('#pdf2').onclick=()=>savePdf();
  $('#pdf').hidden=!f;if(f){$('#pdf').onclick=savePdf;$('#csv').onclick=()=>save('csv',new Blob(['\ufeff'+csv()],{type:'text/csv'}))}
- $('#txt').onclick=()=>{const t=text(),no=()=>{dlg.innerHTML=`${X}<div style="display:grid;gap:14px"><h2 id="dh" style="margin:0">Copy your map</h2><label for="ta">Select all the text, then copy it</label><textarea class="box" id="ta" rows="12" readonly>${esc(t)}</textarea></div>`;dlg.setAttribute('aria-labelledby','dh');dlg.oncancel=null;dlg.showModal();$('#ta').select()};
+ $('#txt').onclick=()=>{tally('text');const t=text(),no=()=>{dlg.innerHTML=`${X}<div style="display:grid;gap:14px"><h2 id="dh" style="margin:0">Copy your map</h2><label for="ta">Select all the text, then copy it</label><textarea class="box" id="ta" rows="12" readonly>${esc(t)}</textarea></div>`;dlg.setAttribute('aria-labelledby','dh');dlg.oncancel=null;dlg.showModal();$('#ta').select()};
   try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),no)}catch(e){no()}}}
 const slug=()=>'empathy-map-'+(meta().audience.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'audience');
 async function save(x,data){const filename=slug()+'.'+x;
- try{if(DL){await DL.save({filename,data})}else{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}toast('Saved')}
+ try{if(DL){await DL.save({filename,data})}else{const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();tally(x==='pdf'?'poster':'sheet');setTimeout(()=>URL.revokeObjectURL(u),2000)}toast('Saved')}
  catch(e){if(!e||e.code!=='declined')toast('That didn’t save here. Try “Copy as text”.')}}
 function csv(){const q=s=>{s=String(s??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},m=meta();
  const r=[['Section','Note','How we know','Where to find it','Added by','Due','How we’ll check']];all('do').forEach(d=>r.push(['Decision',doText(d),d.hunch?'Based on a hunch':'Based on evidence','',d.who||'',d.due||'',d.nt?'Because: '+d.nt:'']));STEPS.forEach(s=>tree(s.id).forEach(n=>r.push([s.name,(n.sub?'Follow-up: ':'')+n.text,n.sure?'Evidence'+(srcOf(n)?': '+low(srcOf(n)):''):'Hunch',refOf(n),person(n.by)||'','',n.sure?'':m.checks?.[n.id]||''])));all('idea').forEach(i=>r.push(['Idea for later',i.text,'','',person(i.by)||'','','']));
@@ -788,7 +815,7 @@ function text(){const m=meta(),o=[`Empathy map: ${m.audience}`,`Trying to: ${low
  const g=notes().filter(n=>!n.sure);if(g.length){o.push('Hunches to check');g.forEach(n=>o.push(`- ${n.text}${m.checks?.[n.id]?' → '+m.checks[n.id]:''}`));o.push('')}
  const i=all('idea');if(i.length){o.push('Ideas for later');i.forEach(x=>o.push('- '+x.text));o.push('')}
  const c=m.close||{};if(c.a)o.push('What surprised us',c.a,'');if(c.b)o.push('What to do first',c.b,'');return o.join('\n').trim()}
-const lib=()=>window.jspdf?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
+const lib=()=>window.jspdf?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');if(CLAUDE){s.src='https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';s.integrity='sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';s.crossOrigin='anonymous'}else s.src='lib/jspdf-4.2.1.umd.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
 async function savePdf(){const lab=t=>$$('#pdf,#pdf2').forEach(b=>b.textContent=t);lab('Printing the poster…');try{await lib();await save('pdf',await pdf())}catch(e){toast('We couldn’t make the poster. Try “Copy as text”.')}lab('Save the poster')}
 /* The poster: A3, drawn the same way as the screen, then every note as plain text */
 async function poster(){const quiet=calm,INK=quiet?'#1d3f66':'#0b3cff',W=2480,H=3508,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),m=meta(),F='"Darker Grotesque",Arial,sans-serif',K=quiet?'"Darker Grotesque",Arial,sans-serif':'"Bagel Fat One","Darker Grotesque",Arial,sans-serif',P=110;
@@ -828,8 +855,8 @@ async function pdf(){const c=await poster(),d=new window.jspdf.jsPDF({orientatio
 
 /* ---------- Routing ---------- */
 function route(){const m=meta();if(!m)return start();keepMap();if(m.view!=='step'&&m.view!=='plan')peek=false;const v=peek?'peek':m.view;if(v!==view){if(v==='invite')invite();else if(v==='step')stepView();else if(v==='plan')planView();else boxView(v==='peek')}else paint();dress()}
-function changed(old){if(!me)return;const m=meta();if(view==='name')return;
- if(!m){if(store.ready&&old.get('meta')){if(host())dropMap(me.code);quit();toast('The person leading has ended this session.')}return}
+function changed(old){if(!me)return;const m=meta(),out=store.col&&store.col.state==='out';if(view==='name'&&!out)return;
+ if(!m){if(store.ready&&old.get('meta')){if(host())dropMap(me.code);quit();toast(out?'The person leading has removed you from this session.':'The person leading has ended this session.')}return}
  const isNew=[...store.items].filter(([id,v])=>v&&!old.has(id));
  for(const[id,v]of isNew)if(v.type==='note'&&old.size){fresh.add(id);settle(v);if(host()&&view==='step'&&v.step===step().id&&v.by!==me.pid){const f=ponder({id,...v});if(f)fu=f}}
  const om=old.get('meta');if(om&&!host()&&m.view===view){if(om.step!==m.step)fu=null;const q=m.qs?.[step().id];if(view==='step'&&q&&q.text!==om.qs?.[STEPS[om.step].id]?.text)say('New question. '+q.text)}
@@ -852,7 +879,7 @@ async function resume(s){tidy();$('#set').open=false;main.innerHTML='<div class=
  const db=s.live?new Live(s):await wait(dbReady,8000);if(!db)return start();
  me=s;view=null;let ok=false;store=new Store(s.code,db,old=>{if(ok)return changed(old);if(meta()){ok=true;ls.set('emb-me',me);route()}else if(store.ready){ok=true;const l=s.live;if(l)dropMap(s.code);quit();if(l)toast('That map has been deleted.')}});
  setTimeout(()=>{if(!ok){ok=true;store.off();store=null;me=null;start();toast('We can’t reach your map. Refresh the page to try again.')}},10000)}
-async function boot(h){const s=ls.get('emb-me'),hash=(location.hash||'').slice(1),own=hash.match(/^map=([A-Z]{6})\.([0-9a-f]{32})$/),c=hash.toUpperCase();
+async function boot(h){if((performance.getEntriesByType('navigation')[0]||{}).type!=='reload')tally('open',cameFrom(),...(innerWidth<860?['phone']:[]));const s=ls.get('emb-me'),hash=(location.hash||'').slice(1),own=hash.match(/^map=([A-Z]{6})\.([0-9a-f]{32})$/),c=hash.toUpperCase();
  if(SVC&&own){history.replaceState(null,'',location.pathname+location.search);const k=mine().find(m=>m.code===own[1]);await resume({code:own[1],key:own[2],pid:k?k.pid:uid(),role:'host',db:true,live:true})}
  else if(SVC&&isCode(c)&&!(s&&s.code===c)){start(false);if(await wait(svcReady,8000)){joinForm(c);await join(c)}else toast('We can’t reach the map. Check your connection and refresh the page.')}
  else if(s&&s.code)await resume(s);
