@@ -16,7 +16,7 @@ const NOT_IN_YET = 10000;
 /* What each kind of item may hold. A number is the longest text allowed. Anything else is thrown away */
 const NUM = 'number', YES = 'boolean';
 const SHAPE = {
-  person: { name: 60, job: 100, at: NUM, room: YES },
+  person: { name: 60, at: NUM, room: YES },
   note: { step: 20, text: 600, sure: YES, src: 20, by: 40, at: NUM, re: 40, ref: 600 },
   idea: { text: 600, by: 40, at: NUM },
   do: { kind: 20, text: 600, who: 200, due: 10, note: 40, nt: 300, hunch: YES, by: 40, at: NUM },
@@ -99,7 +99,8 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
     if (url.pathname === '/stats' && request.method === 'POST') {
-      if (!env.STATS_KEY || env.STATS_KEY.length < 12) return reply({ error: 'off' }, 503);
+      if (!env.STATS_KEY) return reply({ error: 'off' }, 503);
+      if (env.STATS_KEY.length < 12) return reply({ error: 'too_short' }, 422);
       if (await gate.blocked('stats', 8)) return reply({ error: 'slow_down' }, 429);
       const raw = await request.text();
       if (raw.length > 300 || (await hash('stats:' + raw)) !== (await hash('stats:' + env.STATS_KEY))) { await gate.pass('stats', 8); return reply({ error: 'wrong' }, 401); }
@@ -270,6 +271,8 @@ export class Room extends DurableObject {
       }
       ws.serializeAttachment({ role: 'guest', pid: m.pid });
     }
+    /* maps made before 23 December 2026 also asked for a job. Remove it when they're next opened */
+    for (const r of this.sql.exec("SELECT id, v FROM items WHERE v LIKE '%\"job\"%'").toArray()) { const v = JSON.parse(r.v); if (v.type === 'person' && 'job' in v) { delete v.job; this.sql.exec('UPDATE items SET v = ? WHERE id = ?', JSON.stringify(v), r.id); } }
     const items = this.sql.exec('SELECT id, v FROM items').toArray().map((r) => [r.id, JSON.parse(r.v)]);
     ws.send(JSON.stringify({ t: 'all', items, ...(m.role === 'host' ? { locked: !!this.flag('locked') } : {}) }));
   }

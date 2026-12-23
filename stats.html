@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-O2pMVuqRTyiO5SszN9SpiyOlbB1JhEXtT0xmIhkgBxY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://empathy-map.ashcurtis23.workers.dev wss://empathy-map.ashcurtis23.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b8GDnsqlnlc0LvMPhME5JlO1V5e9XNuyVZocKwNEVZQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://empathy-map.ashcurtis23.workers.dev wss://empathy-map.ashcurtis23.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -66,7 +66,7 @@ nav .k{margin-top:0;display:inline-block;width:.75em;height:.75em;margin-right:6
 .h.code{pointer-events:none}.fin .h+p,.fin p{padding-top:8px}
 .code{font-size:clamp(6rem,14vw,22rem)!important}
 .ppl{background:var(--paper);position:relative}.ppl li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:4px solid var(--blue);padding:4px 0}.ppl b{font-weight:900;font-size:2.3rem;letter-spacing:-.03em;line-height:1}
-.addp{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 20px;align-items:end}.addp .big{font-size:1.8rem}
+.addp{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:end}.addp .big{font-size:1.8rem}
 .foot{margin-top:auto;padding-top:10px}
 .fin .r{margin:6px 0 0 54%}.fin p{margin-left:54%;max-width:20em}
 .map .n{grid-template-columns:1.15rem minmax(0,1fr) auto;font-size:1.5rem}
@@ -83,7 +83,7 @@ footer{position:relative;z-index:2;padding:10px var(--g) 18px;font-weight:600;fo
 #toast{position:fixed;right:var(--g);bottom:24px;max-width:calc(100% - 32px);background:var(--dark);color:#fff;padding:8px 22px 12px;display:flex;gap:20px;align-items:center;min-height:54px;z-index:9;font-weight:800}#toast button{min-height:44px;text-decoration:underline;text-underline-offset:4px}#toast :focus-visible{outline-color:#fff}
 dialog{border:6px solid var(--blue);background:var(--paper);color:var(--blue);padding:28px;width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:rgb(255 63 127/.82)}
 #j{display:flex;gap:12px;align-items:baseline}#code{width:5.2em;border-bottom:4px solid var(--blue);font-weight:900;text-transform:uppercase;text-align:center;font-size:1.5rem;letter-spacing:.08em}#code:focus-visible{outline:none;box-shadow:0 4px 0 var(--blue)}#j{pointer-events:auto;width:max-content;font-size:1.375rem;font-weight:700}#code-e{margin:0 0 6px}body:has(#j) .col{min-height:0;padding-top:clamp(24px,5vh,64px);padding-bottom:8px}body:has(#j) .lede{max-width:22em}
-@media(max-width:860px){.stage,.fx .stage{position:absolute;height:40dvh}.col{width:auto;padding:calc(40dvh + 36px) var(--g) 20px;min-height:0;gap:12px}.h,.h.m,.h.s{font-size:calc(clamp(2.9rem,15vw,5.4rem)*var(--z,1))!important;line-height:.76}.h.s{font-size:calc(clamp(2.4rem,11.5vw,4.4rem)*var(--z,1))!important}.h.code{font-size:37vw!important}.ask .stage{height:27dvh}.ask .col{padding-top:calc(27dvh + 24px)}.start .col{width:auto}header{position:absolute;right:0;top:0}.yel,.fu{margin:0 calc(var(--g)*-1);width:auto;padding-inline:var(--g)}.fin{min-height:0;padding-bottom:22px}.fin .h,.fin .r,.fin p{margin-left:0}.fin .h{padding-top:calc(40dvh + 36px)}.map,.after,.chk{grid-template-columns:minmax(0,1fr)}header{font-size:1.06rem;padding-top:12px;justify-content:flex-end;gap:0 16px;flex-wrap:wrap}nav ol{gap:0 14px}.step footer,.start.fx footer{width:auto}.addp{grid-template-columns:1fr 1fr}#toast{left:16px;right:16px;bottom:16px}}
+@media(max-width:860px){.stage,.fx .stage{position:absolute;height:40dvh}.col{width:auto;padding:calc(40dvh + 36px) var(--g) 20px;min-height:0;gap:12px}.h,.h.m,.h.s{font-size:calc(clamp(2.9rem,15vw,5.4rem)*var(--z,1))!important;line-height:.76}.h.s{font-size:calc(clamp(2.4rem,11.5vw,4.4rem)*var(--z,1))!important}.h.code{font-size:37vw!important}.ask .stage{height:27dvh}.ask .col{padding-top:calc(27dvh + 24px)}.start .col{width:auto}header{position:absolute;right:0;top:0}.yel,.fu{margin:0 calc(var(--g)*-1);width:auto;padding-inline:var(--g)}.fin{min-height:0;padding-bottom:22px}.fin .h,.fin .r,.fin p{margin-left:0}.fin .h{padding-top:calc(40dvh + 36px)}.map,.after,.chk{grid-template-columns:minmax(0,1fr)}header{font-size:1.06rem;padding-top:12px;justify-content:flex-end;gap:0 16px;flex-wrap:wrap}nav ol{gap:0 14px}.step footer,.start.fx footer{width:auto}#toast{left:16px;right:16px;bottom:16px}}
 @media(max-width:860px){body:has(#j) .col{min-height:0;padding-top:calc(40dvh + 36px)}}
 .still *{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -236,7 +236,7 @@ const NAMES={open:'Visits',phone:'Visits on a phone',example:'Example opened',ma
 const day=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-GB',o||{day:'numeric',month:'long'}),num=n=>n.toLocaleString('en-GB'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'}),back=(d,n)=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)};
 $('#g').onsubmit=async e=>{e.preventDefault();const p=$('#pw2'),er=$('#e');er.textContent='';if(!p.value){er.textContent='Enter your password';return p.focus()}
- try{const r=await fetch(SVC+'/stats',{method:'POST',body:p.value});if(!r.ok){er.textContent={401:'That password isn’t right',429:'Too many tries. Wait 10 minutes, then try again',503:'Stats aren’t switched on yet. Add STATS_KEY in Cloudflare'}[r.status]||'Something went wrong. Try again';return p.focus()}
+ try{const r=await fetch(SVC+'/stats',{method:'POST',body:p.value});if(!r.ok){er.textContent={401:'That password isn’t right',429:'Too many tries. Wait 10 minutes, then try again',422:'The password you set in Cloudflare is too short. Use at least 12 characters',503:'Stats aren’t switched on yet. Add STATS_KEY in Cloudflare'}[r.status]||'Something went wrong. Try again';return p.focus()}
   rows=(await r.json()).days;p.value='';$('#g').hidden=true;$('#out').hidden=false;draw();document.querySelector('[name=d]:checked').focus()}catch(x){er.textContent='We can’t reach the service. Check your connection'}};
 document.querySelectorAll('[name=d]').forEach(i=>i.onchange=draw);
 function bars(id,keys,base){const l=keys.map(k=>[NAMES[k],base[k]||0]),m=Math.max(1,...l.map(x=>x[1]));$(id).replaceChildren(...l.map(([n,v])=>{const li=el('li'),w=el('div'),i=el('i');i.style.width=v?`max(3px,calc((100% - 4rem)*${v/m}))`:'0';w.append(i,el('b','',num(v)));li.append(el('span','',n),w);return li}))}

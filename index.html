@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+PKEkGME01NJCQHAVvvmfp9OmJ1FoQsBrcofzRqq2I8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://empathy-map.ashcurtis23.workers.dev wss://empathy-map.ashcurtis23.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rU5n0bqEtuOZzJI/Wm4piUIW0l3xpJY+HE5RjYD/I7I='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://empathy-map.ashcurtis23.workers.dev wss://empathy-map.ashcurtis23.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Build an empathy map with your team, one question at a time. Everyone adds notes from their own screen, and each answer prints another part of a shoe.">
@@ -68,7 +68,7 @@ nav .k{margin-top:0;display:inline-block;width:.75em;height:.75em;margin-right:6
 .h.code{pointer-events:none}.fin .h+p,.fin p{padding-top:8px}
 .code{font-size:clamp(6rem,14vw,22rem)!important}
 .ppl{background:var(--paper);position:relative}.ppl li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:4px solid var(--blue);padding:4px 0}.ppl b{font-weight:900;font-size:2.3rem;letter-spacing:-.03em;line-height:1}
-.addp{display:grid;grid-template-columns:1fr 1fr auto;gap:6px 20px;align-items:end}.addp .big{font-size:1.8rem}
+.addp{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:end}.addp .big{font-size:1.8rem}
 .foot{margin-top:auto;padding-top:10px}
 .fin .r{margin:6px 0 0 54%}.fin p{margin-left:54%;max-width:20em}
 .map .n{grid-template-columns:1.15rem minmax(0,1fr) auto;font-size:1.5rem}
@@ -85,7 +85,7 @@ footer{position:relative;z-index:2;padding:10px var(--g) 18px;font-weight:600;fo
 #toast{position:fixed;right:var(--g);bottom:24px;max-width:calc(100% - 32px);background:var(--dark);color:#fff;padding:8px 22px 12px;display:flex;gap:20px;align-items:center;min-height:54px;z-index:9;font-weight:800}#toast button{min-height:44px;text-decoration:underline;text-underline-offset:4px}#toast :focus-visible{outline-color:#fff}
 dialog{border:6px solid var(--blue);background:var(--paper);color:var(--blue);padding:28px;width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:rgb(255 63 127/.82)}
 #j{display:flex;gap:12px;align-items:baseline}#code{width:5.2em;border-bottom:4px solid var(--blue);font-weight:900;text-transform:uppercase;text-align:center;font-size:1.5rem;letter-spacing:.08em}#code:focus-visible{outline:none;box-shadow:0 4px 0 var(--blue)}#j{pointer-events:auto;width:max-content;font-size:1.375rem;font-weight:700}#code-e{margin:0 0 6px}body:has(#j) .col{min-height:0;padding-top:clamp(24px,5vh,64px);padding-bottom:8px}body:has(#j) .lede{max-width:22em}
-@media(max-width:860px){.stage,.fx .stage{position:absolute;height:40dvh}.col{width:auto;padding:calc(40dvh + 36px) var(--g) 20px;min-height:0;gap:12px}.h,.h.m,.h.s{font-size:calc(clamp(2.9rem,15vw,5.4rem)*var(--z,1))!important;line-height:.76}.h.s{font-size:calc(clamp(2.4rem,11.5vw,4.4rem)*var(--z,1))!important}.h.code{font-size:37vw!important}.ask .stage{height:27dvh}.ask .col{padding-top:calc(27dvh + 24px)}.start .col{width:auto}header{position:absolute;right:0;top:0}.yel,.fu{margin:0 calc(var(--g)*-1);width:auto;padding-inline:var(--g)}.fin{min-height:0;padding-bottom:22px}.fin .h,.fin .r,.fin p{margin-left:0}.fin .h{padding-top:calc(40dvh + 36px)}.map,.after,.chk{grid-template-columns:minmax(0,1fr)}header{font-size:1.06rem;padding-top:12px;justify-content:flex-end;gap:0 16px;flex-wrap:wrap}nav ol{gap:0 14px}.step footer,.start.fx footer{width:auto}.addp{grid-template-columns:1fr 1fr}#toast{left:16px;right:16px;bottom:16px}}
+@media(max-width:860px){.stage,.fx .stage{position:absolute;height:40dvh}.col{width:auto;padding:calc(40dvh + 36px) var(--g) 20px;min-height:0;gap:12px}.h,.h.m,.h.s{font-size:calc(clamp(2.9rem,15vw,5.4rem)*var(--z,1))!important;line-height:.76}.h.s{font-size:calc(clamp(2.4rem,11.5vw,4.4rem)*var(--z,1))!important}.h.code{font-size:37vw!important}.ask .stage{height:27dvh}.ask .col{padding-top:calc(27dvh + 24px)}.start .col{width:auto}header{position:absolute;right:0;top:0}.yel,.fu{margin:0 calc(var(--g)*-1);width:auto;padding-inline:var(--g)}.fin{min-height:0;padding-bottom:22px}.fin .h,.fin .r,.fin p{margin-left:0}.fin .h{padding-top:calc(40dvh + 36px)}.map,.after,.chk{grid-template-columns:minmax(0,1fr)}header{font-size:1.06rem;padding-top:12px;justify-content:flex-end;gap:0 16px;flex-wrap:wrap}nav ol{gap:0 14px}.step footer,.start.fx footer{width:auto}#toast{left:16px;right:16px;bottom:16px}}
 @media(max-width:860px){body:has(#j) .col{min-height:0;padding-top:calc(40dvh + 36px)}}
 .still *{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -334,7 +334,7 @@ function paintMine(){const b=$('#mine'),l=!me&&up?mine():[],btn=m=>`<li><span cl
  b.innerHTML=me?(view==='invite'||view==='box'?'':LINK()):l.length>3?`<h2>All your maps</h2><ul>${l.map(btn).join('')}</ul>`:''}
 
 /* Never trust what arrives. Keep only the fields we know, and only if they're the right kind of thing */
-const SHAPE={person:{name:'',job:'',at:0,room:!0},note:{step:'',text:'',sure:!0,src:'',by:'',at:0,re:'',ref:''},idea:{text:'',by:'',at:0},do:{kind:'',text:'',who:'',due:'',note:'',nt:'',hunch:!0,by:'',at:0},meta:{audience:'',doing:'',view:'',at:0,step:0,pi:0,ink:0,calm:!0,auto:!0,ai:!0,eg:!0}},NEED={person:['name'],note:['text','step'],idea:['text'],do:['text'],meta:['audience','doing','view']};
+const SHAPE={person:{name:'',at:0,room:!0},note:{step:'',text:'',sure:!0,src:'',by:'',at:0,re:'',ref:''},idea:{text:'',by:'',at:0},do:{kind:'',text:'',who:'',due:'',note:'',nt:'',hunch:!0,by:'',at:0},meta:{audience:'',doing:'',view:'',at:0,step:0,pi:0,ink:0,calm:!0,auto:!0,ai:!0,eg:!0}},NEED={person:['name'],note:['text','step'],idea:['text'],do:['text'],meta:['audience','doing','view']};
 const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),str=s=>typeof s==='string'?s.slice(0,1000):'',OKID=/^[A-Za-z0-9_-]{1,40}$/;
 function clean(id,v){if(!OKID.test(id)||!obj(v)||!Object.hasOwn(SHAPE,v.type)||(v.type==='meta')!==(id==='meta'))return null;
  const o={type:v.type};for(const[k,d]of Object.entries(SHAPE[v.type]))if(typeof v[k]===typeof d)o[k]=typeof d==='string'?str(v[k]):v[k];
@@ -636,9 +636,9 @@ async function join(code){const er=t=>{const e=$('#code-e');if(e)e.textContent=t
  const t=setTimeout(()=>{if(!done){done=true;s.off();er('We can’t reach the map. Check your connection and try again.')}},10000)}
 
 function joinName(who){tidy();$('#set').open=false;view='name';me=who;if(me.live)history.replaceState(null,'',location.pathname+location.search);
- show(`<div class="col">${H1('Who’s joining?')}<p class="lede">Everyone in the session will see your name, your job and your notes. Leave out private details about real people.</p><form id="f" class="yel" novalidate><label for="nm">Your first name</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="given-name" aria-describedby="nm-e"><p class="err" id="nm-e"></p><label for="jb" style="display:block;margin-top:14px">Your job (optional)</label><input class="big" type="text" id="jb" maxlength="50" autocomplete="organization-title"><div style="margin-top:14px"><button class="b">Join</button></div></form></div>`);dress();
- $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter your first name';return n.focus()}if(!meta()){quit();return toast('The person leading has ended this session.')}
-  store.put(me.pid,{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim()});ls.set('emb-me',me);view=null;route()}}
+ show(`<div class="col">${H1('Who’s joining?')}<p class="lede">Use a nickname or initials if you like. Everyone in the session will see it, along with your notes.</p><form id="f" class="yel" novalidate><label for="nm">What should we call you?</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="off" aria-describedby="nm-e"><p class="err" id="nm-e"></p><div style="margin-top:14px"><button class="b">Join</button></div></form></div>`);dress();
+ $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter a name, nickname or initials';return n.focus()}if(!meta()){quit();return toast('The person leading has ended this session.')}
+  store.put(me.pid,{type:'person',at:Date.now(),name:n.value.trim()});ls.set('emb-me',me);view=null;route()}}
 
 function invite(){view='invite';const s=!!store.db,url=location.href.split('#')[0]+'#'+me.code;
  if(!host()){show(`<div class="col">${H1('You’re in')}<p class="lede">Your audience: ${esc(low(meta().audience))}. The first question will appear here when everyone’s ready.</p></div>`);dress();return}
@@ -646,12 +646,12 @@ function invite(){view='invite';const s=!!store.db,url=location.href.split('#')[
 <div class="r"><button type="button" class="b" id="go">Ask the first question</button>${me.live?'<button type="button" class="t" id="cp">Copy the guest link</button>':''}</div>
 <h2 class="vh">Who’s here</h2><ul class="ppl" id="ppl" style="width:min(100%,46rem)"></ul>
 <section class="back"><p>If you close this page, open it again in this browser and your map will still be here.</p>${LINK()}</section>
-${s?'<details class="more" id="mr"><summary>Add someone without a screen</summary><div class="in">':''}<form id="f" class="yel" novalidate><div class="addp"><div><label for="nm">First name</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="off" aria-describedby="nm-e"></div><div><label for="jb">Their job (optional)</label><input class="big" type="text" id="jb" maxlength="50" autocomplete="off"></div><button class="t">Add</button></div><p class="err" id="nm-e"></p></form>${s?'</div></details>':''}
+${s?'<details class="more" id="mr"><summary>Add someone without a screen</summary><div class="in">':''}<form id="f" class="yel" novalidate><div class="addp"><div><label for="nm">Name, nickname or initials</label><input class="big" type="text" id="nm" maxlength="30" autocomplete="off" aria-describedby="nm-e"></div><button class="t">Add</button></div><p class="err" id="nm-e"></p></form>${s?'</div></details>':''}
 <fieldset class="opt" id="opt"></fieldset></div>`);opts();
  $('#go').onclick=()=>{setMeta({view:'step'});view='going';nextQ(true);route()};
  if($('#cp'))$('#cp').onclick=()=>copy(url,'Guest link copied. Anyone who has it can join.','Copy didn’t work. Share the code instead.');
- $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter a first name';return n.focus()}$('#nm-e').textContent='';
-  store.put(uid(),{type:'person',at:Date.now(),name:n.value.trim(),job:$('#jb').value.trim(),room:true});n.value=$('#jb').value='';n.focus();paint();say('Added')};paint()}
+ $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm');if(!n.value.trim()){$('#nm-e').textContent='Enter a name, nickname or initials';return n.focus()}$('#nm-e').textContent='';
+  store.put(uid(),{type:'person',at:Date.now(),name:n.value.trim(),room:true});n.value='';n.focus();paint();say('Added')};paint()}
 
 function opts(){const o=$('#opt'),m=meta();if(!o||!m)return;
  o.innerHTML=`<legend class="vh">How you want to run it</legend>${m.auto&&m.calm?'<p id="why">This sounds like a sensitive subject, so the calm version is on.</p>':''}<label><input type="checkbox" id="oc" ${m.calm?'checked':''}><span><b>Calm version</b> No shoe, bright colours or movement. Good for subjects like illness, loss or debt.</span></label>${SM?`<label><input type="checkbox" id="oa" ${m.ai?'checked':''}><span><b>Let Claude ask the follow-ups</b> Claude reads each note and asks one question back. It uses your Claude account, so leave out names and private details.</span></label>`:''}${me.live?`<label><input type="checkbox" id="ol" ${store.col.locked?'':'checked'}><span><b>Let new people join</b> Turn this off when everyone’s in. People already here can stay.</span></label>`:''}`;
@@ -688,7 +688,7 @@ function next(){const s=step();
 
 
 function paint(){const m=meta();if(!m)return;dress();
- if(view==='invite'&&host()){const p=all('person');$('#ppl').innerHTML=p.length?p.map(x=>`<li><span><b>${esc(x.name)}</b> ${esc(x.job||'')}</span><button type="button" class="t" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')+(p.length>6?'<li>That’s a big group. It works best with 5 or 6, so everyone gets a say.</li>':''):`<li>No one’s here yet. You can start on your own.</li>`}
+ if(view==='invite'&&host()){const p=all('person');$('#ppl').innerHTML=p.length?p.map(x=>`<li><span><b>${esc(x.name)}</b></span><button type="button" class="t" data-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')+(p.length>6?'<li>That’s a big group. It works best with 5 or 6, so everyone gets a say.</li>':''):`<li>No one’s here yet. You can start on your own.</li>`}
  if(view==='step'){const s=step(),q=m.qs?.[s.id]||{text:'',label:''},b=built();
   const keep=document.activeElement&&document.activeElement.dataset.step;
   $('#steps').innerHTML=STEPS.map((x,i)=>{const t=host()?'button':'span';return `<li><${t} ${host()?'type="button"':''} data-step="${i}" ${i===m.step?'aria-current="step"':''}><i class="num ${b[i]?'on':''}" aria-hidden="true">${i+1}</i><span class="vh">${x.name}</span>${b[i]?`<span class="vh">, ${calm?'has notes':'printed'}</span>`:''}</${t}></li>`}).join('');
@@ -887,7 +887,7 @@ async function boot(h){if((performance.getEntriesByType('navigation')[0]||{}).ty
  else start(false);
  for(const[k,v]of Object.entries((h&&h.f)||{})){const e=document.getElementById(k);if(e&&!e.value)e.value=v}}
 const hot=window.claude&&window.claude.hot;
-hot&&hot.snapshot&&hot.snapshot(()=>({f:Object.fromEntries($$('#aud,#doing,#n,#nm,#jb,#code').map(e=>[e.id,e.value]))}));
+hot&&hot.snapshot&&hot.snapshot(()=>({f:Object.fromEntries($$('#aud,#doing,#n,#nm,#code').map(e=>[e.id,e.value]))}));
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
 }
 </script>
