@@ -211,12 +211,13 @@ header:has(#pw:not([hidden])){mix-blend-mode:normal}
 
 #svh:focus{outline:none}.sub-n+.n:not(.sub-n){margin-top:12px}
 .prog .num.on{margin:0;max-width:none}
-</style>
+footer .pv{display:flex;align-items:center;width:fit-content;font-size:1.2rem;min-height:44px;text-decoration-thickness:2px}</style>
 </head>
 <body>
 <header id="hd"><span id="who"></span><button type="button" class="t" style="min-height:30px" id="leave" hidden></button><button type="button" class="t" id="pw" hidden></button></header>
 <main><div class="stage"><div class="shoe" id="shoe" role="img" aria-label="A trainer, ready to print"></div></div><div id="main"><noscript><p class="col">This tool needs JavaScript to run.</p></noscript></div></main>
-<footer><div class="ft"><span id="priv"></span><span id="credit">Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></span><a href="privacy.html">Privacy</a></div>
+<footer><div class="ft"><span id="priv"></span><span id="credit">Empathy map builder, by <a href="https://ashjcurtis.github.io/">Ash Curtis</a></span></div>
+<a class="t pv" href="privacy.html">Privacy</a>
 <details id="set"><summary>Settings</summary><div class="set"><div id="joinbox"></div><div id="mine"></div><button type="button" class="t" data-g="lead">How to lead a session</button><button type="button" class="t" id="mo">Motion on</button><p id="keep">Your notes stay in this browser unless you invite people to join.</p></div></details></footer>
 <div id="live" class="vh" aria-live="polite"></div>
 <div id="toast" role="region" aria-label="Message" hidden><span></span><button type="button" hidden>Undo</button></div>
